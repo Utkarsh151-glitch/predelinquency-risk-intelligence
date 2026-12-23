@@ -1,4 +1,8 @@
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://barclays-predelinquency.onrender.com").replace(/\/$/, "");
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
+if (!BASE_URL) {
+  console.error("VITE_API_BASE_URL is not set, so no data can be loaded. See frontend/.env.example.");
+}
 
 export async function analyzeCustomer(payload) {
   const response = await fetch(`${BASE_URL}/analyze`, {
