@@ -12,13 +12,15 @@ interface Props<Row> {
   /** The first column names each row. */
   columns: Column<Row>[];
   rows: Row[];
+  /** On phones, shows each row as a short block instead of scrolling sideways. */
+  stacked?: boolean;
 }
 
 /** A wide table scrolls inside its own frame, which the keyboard can reach, so the page never scrolls sideways. */
-export function DataTable<Row>({ caption, columns, rows }: Props<Row>) {
+export function DataTable<Row>({ caption, columns, rows, stacked }: Props<Row>) {
   return (
     <div className="table-frame" role="region" aria-label={caption} tabIndex={0}>
-      <table>
+      <table className={stacked ? "stacked" : undefined}>
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -38,7 +40,7 @@ export function DataTable<Row>({ caption, columns, rows }: Props<Row>) {
                     {cell(row)}
                   </th>
                 ) : (
-                  <td key={header} className={numeric ? "right num" : undefined}>
+                  <td key={header} className={numeric ? "right num" : undefined} data-header={header}>
                     {cell(row)}
                   </td>
                 ),
