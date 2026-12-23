@@ -8,11 +8,13 @@ interface Props {
   source: string;
   /** The same numbers as the chart, as a DataTable. */
   table: ReactNode;
+  /** Open when the numbers are part of the page's story and not only a check. */
+  tableOpen?: boolean;
   children: ReactNode;
 }
 
-export function ChartFrame({ title, subtitle, source, table, children }: Props) {
-  const [open, setOpen] = useState(false);
+export function ChartFrame({ title, subtitle, source, table, tableOpen = false, children }: Props) {
+  const [open, setOpen] = useState(tableOpen);
   const titleId = useId();
   const tableId = useId();
   return (

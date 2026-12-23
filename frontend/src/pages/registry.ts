@@ -64,4 +64,10 @@ export const ILLUSTRATIVE_PAGE: PageInfo = {
 
 export const PUBLIC_PAGES = [...REPORT_PAGES, ILLUSTRATIVE_PAGE];
 
+export function pageAt(path: string): PageInfo {
+  const page = PUBLIC_PAGES.find((p) => p.path === path);
+  if (!page) throw new Error(`No page at ${path}`);
+  return page;
+}
+
 export const documentTitle = (page?: PageInfo) => `${page?.title ?? "Page not found"} | ${SITE_NAME}`;

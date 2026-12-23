@@ -28,6 +28,13 @@
   font-family: var(--sans);
 }
 
+/* Many small charts, side by side where they fit */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-5);
+}
+
 /* Models */
 .model-marker {
   flex: none;
@@ -87,7 +94,7 @@
 
 /* Tables */
 .table-frame {
-  max-height: 440px;
+  max-height: 520px;
   overflow: auto;
 }
 table {
@@ -124,4 +131,28 @@ tbody th {
 }
 .right {
   text-align: right;
+}
+
+/* Plain facts in a row, separated by rules and not by boxes */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+.facts > div {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--axis);
+}
+.facts dt {
+  font: var(--small);
+  color: var(--muted);
+}
+.facts dd {
+  font-weight: 600;
+}
+
+.next-page {
+  max-width: none;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
 }

@@ -17,6 +17,9 @@ interface Props {
   width: number;
   axisTitle: string;
   format?: (value: number) => string;
+  tick?: (value: number, digits: number) => string;
+  /** For small multiples: the axis title moves to the top, where it also names the chart. */
+  compact?: boolean;
   /** Marks zero and names both sides of it, for differences. */
   sides?: { below: string; above: string };
 }
@@ -31,13 +34,14 @@ export function describeIntervals(rows: IntervalRow[], format = (value: number) 
     .join(". ");
 }
 
-export function IntervalChart({ rows, width, axisTitle, format = (value) => decimal(value), sides }: Props) {
-  const narrow = width < NARROW;
-  const rowHeight = narrow ? 64 : 52;
+export function IntervalChart({ rows, width, axisTitle, format = (value) => decimal(value), tick = decimal, compact = false, sides }: Props) {
+  const narrow = compact || width < NARROW;
+  const rowHeight = compact ? 50 : narrow ? 64 : 52;
   const left = narrow ? 1 : 128;
   const right = width - (narrow ? 1 : 176);
-  const top = sides ? 28 : 8;
+  const top = compact ? 32 : sides ? 28 : 8;
   const bottom = top + rows.length * rowHeight;
+  const height = bottom + (compact ? 28 : 52);
 
   const values = rows.flatMap(({ estimate }) => [estimate.value, ...estimate.interval]);
   const axis = niceAxis(sides ? [...values, 0] : values, narrow ? 3 : 5);
@@ -50,17 +54,17 @@ export function IntervalChart({ rows, width, axisTitle, format = (value) => deci
       role="img"
       aria-label={`${axisTitle}. ${describeIntervals(rows, format)}`}
       width={width}
-      height={bottom + 52}
-      viewBox={`0 0 ${width} ${bottom + 52}`}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
       fontFamily="var(--sans)"
       fontSize={14}
       style={{ display: "block" }}
     >
-      {axis.ticks.map((tick, i) => (
-        <g key={tick}>
-          <line x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} stroke={sides && tick === 0 ? "var(--ink)" : "var(--rule)"} />
-          <text x={x(tick)} y={bottom + 20} textAnchor={anchor(i)} fill="var(--muted)" fontFamily="var(--mono)">
-            {decimal(tick, axis.digits)}
+      {axis.ticks.map((at, i) => (
+        <g key={at}>
+          <line x1={x(at)} x2={x(at)} y1={top} y2={bottom} stroke={sides && at === 0 ? "var(--ink)" : "var(--rule)"} />
+          <text x={x(at)} y={bottom + 20} textAnchor={anchor(i)} fill="var(--muted)" fontFamily="var(--mono)">
+            {tick(at, axis.digits)}
           </text>
         </g>
       ))}
@@ -72,7 +76,7 @@ export function IntervalChart({ rows, width, axisTitle, format = (value) => deci
       )}
       {rows.map(({ model, estimate, note }, i) => {
         const start = top + i * rowHeight;
-        const y = start + (narrow ? 44 : rowHeight / 2);
+        const y = start + (compact ? 36 : narrow ? 44 : rowHeight / 2);
         const [from, to] = estimate.interval.map(x) as [number, number];
         const value = format(estimate.value);
         const interval = range(estimate.interval, format);
@@ -86,11 +90,11 @@ export function IntervalChart({ rows, width, axisTitle, format = (value) => deci
             />
             <ModelShape model={model} x={x(estimate.value)} y={y} size={14} />
             {narrow ? (
-              <text x={left} y={start + 22} fill="var(--ink)" stroke="var(--surface)" strokeWidth={5} paintOrder="stroke">
+              <text x={left} y={start + (compact ? 19 : 22)} fill="var(--ink)" stroke="var(--surface)" strokeWidth={5} paintOrder="stroke">
                 {MODEL_NAMES[model]}{" "}
                 <tspan fontFamily="var(--mono)">{value}</tspan>
                 {note && <tspan fontWeight={600}> {note}</tspan>}
-                <tspan fill="var(--muted)" fontSize={13}> {interval}</tspan>
+                <tspan dx={8} fill="var(--muted)" fontSize={13}>{interval}</tspan>
               </text>
             ) : (
               <>
@@ -106,7 +110,9 @@ export function IntervalChart({ rows, width, axisTitle, format = (value) => deci
         );
       })}
       <line x1={left} x2={right} y1={bottom} y2={bottom} stroke="var(--axis)" />
-      <text x={left} y={bottom + 44} fill="var(--muted)">{axisTitle}</text>
+      <text x={left} y={compact ? 16 : bottom + 44} fill={compact ? "var(--ink)" : "var(--muted)"} fontWeight={compact ? 600 : 400}>
+        {axisTitle}
+      </text>
     </svg>
   );
 }

@@ -1,19 +1,20 @@
 /** Every reusable piece on one page, with the real data. Development only: the public build leaves it out. */
 import { useMemo, useState } from "react";
 import { drawGroups, drawRoc, type RocView } from "../charts/draw";
-import { IntervalChart, type IntervalRow } from "../charts/IntervalChart";
+import { IntervalChart } from "../charts/IntervalChart";
 import { PlotChart } from "../charts/PlotChart";
 import { Responsive } from "../charts/Responsive";
 import { ChartFrame } from "../components/ChartFrame";
 import { Choice } from "../components/Choice";
 import { DataTable } from "../components/DataTable";
+import { IntervalTable } from "../components/IntervalTable";
 import { MetricWithInterval } from "../components/MetricWithInterval";
 import { ModelLegend } from "../components/ModelLegend";
 import { ModelMarker } from "../components/ModelMarker";
 import { RiskBadge } from "../components/RiskBadge";
 import { Section } from "../components/Section";
 import { SliderField } from "../components/SliderField";
-import { decimal, integer, percent, range, signed } from "../data/format";
+import { decimal, integer, percent, signed } from "../data/format";
 import {
   calibrationHeading, calibrationNote, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict,
 } from "../data/headings";
@@ -23,18 +24,6 @@ import { useSite } from "../data/SiteData";
 
 const ORDER = ["ensemble", "lightgbm", "gru"] as const;
 const COLOURS = ["ink", "muted", "axis", "rule", "panel", "accent", "lightgbm", "gru", "ensemble"];
-
-const intervalTable = (caption: string, rows: IntervalRow[], format: (value: number) => string) => (
-  <DataTable
-    caption={caption}
-    rows={rows}
-    columns={[
-      { header: "Model", cell: (row) => MODEL_NAMES[row.model] },
-      { header: "Value", numeric: true, cell: (row) => format(row.estimate.value) },
-      { header: "95% interval", numeric: true, cell: (row) => range(row.estimate.interval, format) },
-    ]}
-  />
-);
 
 export default function Components() {
   const site = useSite();
@@ -94,7 +83,7 @@ export default function Components() {
           title="Weighted AmEx metric of the three models"
           subtitle="Higher is better, and a perfect ranking scores 1. Lines are 95% intervals. The axis doesn’t start at zero."
           source={tested}
-          table={intervalTable("Weighted AmEx metric", metric, decimal)}
+          table={<IntervalTable caption="Weighted AmEx metric" rows={metric} format={decimal} />}
         >
           <Responsive minHeight={216}>
             {(width) => <IntervalChart rows={metric} width={width} axisTitle="Weighted AmEx metric" />}
@@ -104,7 +93,7 @@ export default function Components() {
           title={comparisonHeading(site)}
           subtitle="Difference in the weighted AmEx metric on the same resampled customers. Lines are 95% intervals."
           source={tested}
-          table={intervalTable("Difference from LightGBM", gaps, signed)}
+          table={<IntervalTable caption="Difference from LightGBM" rows={gaps} format={signed} />}
         >
           <Responsive minHeight={184}>
             {(width) => (
