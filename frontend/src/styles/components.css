@@ -1,0 +1,391 @@
+.section {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+.section > *,
+.chart-frame > * {
+  min-width: 0;
+}
+
+/* Charts */
+.chart-frame {
+  display: grid;
+  gap: var(--space-3);
+}
+.chart-foot {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.plot {
+  color: var(--muted);
+}
+.plot svg {
+  display: block;
+  font-family: var(--sans);
+}
+
+/* Many small charts, side by side where they fit */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+/* Models */
+.model-marker {
+  flex: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  font: var(--small);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Numbers */
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.metric-value {
+  font-weight: 500;
+}
+.metric-headline {
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.metric-headline .metric-value {
+  font: var(--headline);
+}
+
+.risk {
+  display: inline-block;
+  min-width: 72px;
+  padding: 0 var(--space-2);
+  border-radius: 2px;
+  font: 600 13px/24px var(--sans);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+.risk-low {
+  background: var(--risk-low);
+  color: var(--risk-low-text);
+}
+.risk-medium {
+  background: var(--risk-medium);
+  color: var(--risk-medium-text);
+}
+.risk-high {
+  background: var(--risk-high);
+  color: var(--risk-high-text);
+}
+
+/* Tables */
+.table-frame {
+  max-height: 520px;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--small);
+}
+caption {
+  padding-bottom: var(--space-2);
+  color: var(--muted);
+  text-align: left;
+}
+th,
+td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  border-bottom-color: var(--axis);
+  color: var(--muted);
+  font-weight: 400;
+}
+tbody th {
+  font-weight: 400;
+}
+.right {
+  text-align: right;
+}
+
+/* Plain facts in a row, separated by rules and not by boxes */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+.facts > div {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--axis);
+}
+.facts dt {
+  font: var(--small);
+  color: var(--muted);
+}
+.facts dd {
+  font-weight: 600;
+}
+.facts dd.num {
+  font-size: 21px;
+  font-weight: 500; /* the heaviest weight we load */
+  line-height: 28px;
+}
+
+.next-page {
+  max-width: none;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+/* Two charts to compare, side by side from tablet width */
+.chart-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+/* Threshold explorer */
+.explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+.explorer > * {
+  min-width: 0;
+}
+.matrix {
+  max-width: 720px;
+  table-layout: fixed;
+}
+.matrix th,
+.matrix td {
+  white-space: normal;
+}
+.matrix tbody td {
+  color: var(--muted);
+}
+.matrix .num {
+  display: block;
+  color: var(--ink);
+  font-size: 21px;
+  line-height: 28px;
+}
+
+/* The steps on the Method page: a row on wide screens, a column below */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-5);
+  list-style: none;
+  font: var(--small);
+}
+.pipeline li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--ink);
+  color: var(--muted);
+}
+.pipeline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pipeline li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--space-5));
+  width: var(--space-5);
+  color: var(--ink);
+  line-height: 0;
+  text-align: center;
+}
+.pipeline-model {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (max-width: 1080px) {
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+  .pipeline li:not(:last-child)::after {
+    content: "↓";
+    top: auto;
+    right: auto;
+    bottom: calc(-0.5 * var(--space-5));
+    left: 0;
+  }
+}
+
+/* A list of statements */
+.points {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--column, 68ch);
+  list-style: none;
+}
+.points strong {
+  font-weight: 600;
+}
+
+/* Illustrative customers */
+.customer-label {
+  max-width: none;
+  margin-bottom: var(--space-5);
+  padding: var(--space-3);
+  border-left: 4px solid var(--ink);
+  background: var(--panel);
+  font: var(--small);
+}
+.results {
+  display: grid;
+  gap: var(--space-3);
+}
+.results > * {
+  min-width: 0;
+}
+.results .table-frame {
+  max-height: none;
+}
+.results caption {
+  max-width: 90ch;
+}
+@media (max-width: 640px) {
+  .stacked thead {
+    display: none;
+  }
+  .stacked tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .stacked th,
+  .stacked td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .stacked th {
+    grid-column: 1 / -1;
+  }
+  .stacked td::before {
+    content: attr(data-header);
+    display: block;
+    color: var(--muted);
+    font: var(--small);
+  }
+}
+
+/* What-if panel: scores and reasons on the left, sliders on the right */
+.what-if {
+  display: grid;
+  grid-template: "scores sliders" auto "reasons sliders" 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.what-if-scores {
+  grid-area: scores;
+}
+.what-if-scores thead th {
+  position: static;
+  white-space: normal;
+}
+.what-if-sliders {
+  grid-area: sliders;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.what-if-sliders .slider {
+  width: 100%;
+}
+.what-if-reasons {
+  grid-area: reasons;
+}
+.updating .after,
+.updating .plot {
+  opacity: 0.55;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 2px var(--space-2);
+}
+.model-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.failure {
+  padding-top: var(--space-3);
+}
+.notes {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (max-width: 900px) {
+  .what-if {
+    grid-template: "scores" auto "sliders" auto "reasons" auto / minmax(0, 1fr);
+  }
+  /* Stays in sight while the sliders below it move. */
+  .what-if-scores {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: var(--space-2);
+    background: var(--surface);
+  }
+  /* A control reached with the keyboard stops below the table, not behind it. */
+  .what-if-sliders :is(input, button) {
+    scroll-margin-top: 300px;
+  }
+  .what-if-scores th,
+  .what-if-scores td {
+    padding-block: var(--space-1);
+    padding-right: var(--space-2);
+  }
+}
+@media (max-width: 640px) {
+  .what-if-scores .score {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+/* The IDs in the competition data have 64 characters */
+.customer-id {
+  max-width: none;
+  font-size: 21px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}

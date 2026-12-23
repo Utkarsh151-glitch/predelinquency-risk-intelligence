@@ -1,0 +1,151 @@
+{
+  "customers": 2000,
+  "statements": 23945,
+  "privacy": {
+    "training_customers": 321239,
+    "real_customers_measured": 10000,
+    "latest_statement": {
+      "limit": 0.2009168267250061,
+      "closer_than_limit": 0,
+      "closest": 0.22565872967243195,
+      "generated_quantiles": [
+        0.33161824733018874,
+        0.5844995081424713,
+        1.0729992640018462
+      ],
+      "real_quantiles": [
+        0.2009168204665184,
+        0.4509739428758621,
+        0.9422705131769182
+      ]
+    },
+    "whole_history": {
+      "limit": 0.27477297246456145,
+      "closer_than_limit": 0,
+      "closest": 0.38290178775787354,
+      "generated_quantiles": [
+        0.4494588765501976,
+        0.6772021651268005,
+        1.084597578048706
+      ],
+      "real_quantiles": [
+        0.27477297246456145,
+        0.5495124459266663,
+        1.037832292318344
+      ]
+    }
+  },
+  "scores": {
+    "lightgbm": {
+      "generated_bands": {
+        "LOW": 0.7195,
+        "MEDIUM": 0.072,
+        "HIGH": 0.2085
+      },
+      "test_bands": {
+        "LOW": 0.710097767189157,
+        "MEDIUM": 0.09553002019262896,
+        "HIGH": 0.19437221261821405
+      },
+      "largest_gap_in_distribution": 0.1880175559655418
+    },
+    "gru": {
+      "generated_bands": {
+        "LOW": 0.7185,
+        "MEDIUM": 0.078,
+        "HIGH": 0.2035
+      },
+      "test_bands": {
+        "LOW": 0.7147609570434504,
+        "MEDIUM": 0.09525400583988262,
+        "HIGH": 0.18998503711666692
+      },
+      "largest_gap_in_distribution": 0.09023718349143628
+    },
+    "ensemble": {
+      "generated_bands": {
+        "LOW": 0.7245,
+        "MEDIUM": 0.0705,
+        "HIGH": 0.205
+      },
+      "test_bands": {
+        "LOW": 0.7189447535482372,
+        "MEDIUM": 0.08977729999854729,
+        "HIGH": 0.19127794645321558
+      },
+      "largest_gap_in_distribution": 0.14712327672617925
+    }
+  },
+  "realism": {
+    "generated_vs_real": {
+      "numeric_distribution": {
+        "typical": 0.012528288712018665,
+        "worst_5_percent": 0.08042217707922177
+      },
+      "missing_rate": {
+        "typical": 0.0005638539139433167,
+        "worst_5_percent": 0.011464669242941358
+      },
+      "category_shares": {
+        "typical": 0.007592444266453095,
+        "worst_5_percent": 0.026674219830107967
+      },
+      "correlation_between_features": {
+        "typical": 0.029053188680010028,
+        "worst_5_percent": 0.08789674586933185
+      },
+      "correlation_with_previous_month": {
+        "typical": 0.04253673765391393,
+        "worst_5_percent": 0.11268943806470075
+      },
+      "size_of_monthly_change_ratio": {
+        "typical": 1.022808015346527,
+        "P_2": 2.3307766914367676,
+        "D_39": 1.9092037677764893,
+        "B_4": 1.851195216178894,
+        "B_3": 1.6542679071426392,
+        "D_48": 2.197117805480957,
+        "R_1": 0.9811279773712158,
+        "S_3": 1.707663893699646,
+        "B_2": 4.878857135772705
+      }
+    },
+    "real_vs_real": {
+      "numeric_distribution": {
+        "typical": 0.012943724892161446,
+        "worst_5_percent": 0.05690308159415494
+      },
+      "missing_rate": {
+        "typical": 0.00020477572394581018,
+        "worst_5_percent": 0.009418050430452098
+      },
+      "category_shares": {
+        "typical": 0.010663064280085538,
+        "worst_5_percent": 0.02694556388210956
+      },
+      "correlation_between_features": {
+        "typical": 0.019768795431169467,
+        "worst_5_percent": 0.059805599439290896
+      },
+      "correlation_with_previous_month": {
+        "typical": 0.006612249676847912,
+        "worst_5_percent": 0.0374566158533609
+      },
+      "size_of_monthly_change_ratio": {
+        "typical": 0.9980354011058807,
+        "P_2": 0.9809791445732117,
+        "D_39": 0.9924384355545044,
+        "B_4": 0.9889092445373535,
+        "B_3": 0.9638487696647644,
+        "D_48": 1.0097336769104004,
+        "R_1": 0.9938303828239441,
+        "S_3": 1.0025562047958374,
+        "B_2": 1.000454306602478
+      }
+    },
+    "told_apart_auc": {
+      "generated_vs_real": 0.9999027500000001,
+      "real_vs_real": 0.47238725000000004
+    }
+  }
+}
