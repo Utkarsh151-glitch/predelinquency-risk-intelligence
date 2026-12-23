@@ -1,6 +1,6 @@
 /** Every reusable piece on one page, with the real data. Development only: the public build leaves it out. */
 import { useMemo, useState } from "react";
-import { drawGroups, drawRoc, type RocView } from "../charts/draw";
+import { drawCurve, drawGroups, type CurveView } from "../charts/draw";
 import { IntervalChart } from "../charts/IntervalChart";
 import { PlotChart } from "../charts/PlotChart";
 import { Responsive } from "../charts/Responsive";
@@ -29,8 +29,8 @@ export default function Components() {
   const site = useSite();
   const [model, setModel] = useState<ModelId>("lightgbm");
   const [cutoff, setCutoff] = useState(0.5);
-  const [view, setView] = useState<RocView>("full");
-  const roc = useMemo(() => drawRoc(site, view), [site, view]);
+  const [view, setView] = useState<CurveView>("full");
+  const roc = useMemo(() => drawCurve(site, "roc", view), [site, view]);
   const groups = useMemo(() => drawGroups(site), [site]);
 
   const tested = `${integer(site.evaluation.customers)} test customers, evaluated once.`;
