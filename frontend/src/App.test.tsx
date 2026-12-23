@@ -35,6 +35,7 @@ describe("pages", () => {
   it("shows a 404 page for an unknown address", () => {
     open("/nothing-here");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("There is no page at this address");
+    expect(document.title).toContain("Page not found");
   });
 
   it("moves focus to the new page after a menu click", async () => {

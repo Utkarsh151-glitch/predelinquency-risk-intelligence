@@ -1,15 +1,9 @@
 import { Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router";
-import { PUBLIC_PAGES } from "../pages/registry";
-import { SITE_NAME } from "../site";
+import { documentTitle, PUBLIC_PAGES } from "../pages/registry";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
-
-export const documentTitle = (path: string) => {
-  const page = PUBLIC_PAGES.find((p) => p.path === path);
-  return page ? `${page.title} | ${SITE_NAME}` : SITE_NAME;
-};
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -18,7 +12,8 @@ export function Layout() {
 
   // After a menu click, start at the top and let screen readers and the Tab key continue from the new page.
   useEffect(() => {
-    document.title = documentTitle(pathname.replace(/(.)\/$/, "$1"));
+    const path = pathname.replace(/(.)\/$/, "$1");
+    document.title = documentTitle(PUBLIC_PAGES.find((page) => page.path === path));
     if (shown.current === pathname) return;
     shown.current = pathname;
     window.scrollTo(0, 0);

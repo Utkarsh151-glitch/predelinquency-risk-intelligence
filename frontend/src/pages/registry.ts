@@ -1,3 +1,5 @@
+import { SITE_NAME } from "../site";
+
 /** Every public page, in menu order. The build also reads this list to write each page's link preview tags. */
 export interface PageInfo {
   path: string;
@@ -61,3 +63,5 @@ export const ILLUSTRATIVE_PAGE: PageInfo = {
 };
 
 export const PUBLIC_PAGES = [...REPORT_PAGES, ILLUSTRATIVE_PAGE];
+
+export const documentTitle = (page?: PageInfo) => `${page?.title ?? "Page not found"} | ${SITE_NAME}`;
