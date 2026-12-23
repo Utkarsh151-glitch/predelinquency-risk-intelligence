@@ -9,6 +9,7 @@ import { PUBLIC_PAGES } from "./pages/registry";
 /** Each page downloads separately, so the Overview doesn't pay for the others. */
 const PAGES: Record<string, ComponentType> = {
   "/": lazy(() => import("./pages/Overview")),
+  "/models": lazy(() => import("./pages/ModelComparison")),
 };
 
 // In the public build this condition is false, so the page and its code are left out.
