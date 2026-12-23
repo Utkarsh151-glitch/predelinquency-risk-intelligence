@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import published from "../../public/data/site.json";
 import {
-  calibrationHeading, calibrationNote, closenessHeading, comparisonHeading, otherRankingMetrics, overviewHeading,
+  calibrationHeading, calibrationNote, calibrationTitle, closenessHeading, comparisonHeading, otherRankingMetrics, overviewHeading,
   curveTitle, overviewReading, rankingHeading, recommendation, verdict,
 } from "./headings";
 import { parseSite } from "./load";
@@ -117,5 +117,14 @@ describe("calibration", () => {
     const note = calibrationNote(bins([], [MISS]));
     expect(note).toContain("0.0 percentage points for LightGBM and 2.0 percentage points for the ensemble");
     expect(note).toContain("about 1 of 20 would miss by chance");
+  });
+});
+
+describe("the title of each reliability diagram", () => {
+  it("counts the misses, or gives the gap if it is too large", () => {
+    expect(calibrationTitle(change(() => {}), "lightgbm")).toBe("LightGBM: all 10 bins match");
+    expect(calibrationTitle(change(() => {}), "ensemble")).toBe("Ensemble: 2 of 10 bins miss");
+    const off = change((site) => (site.calibration.lightgbm[5]!.observed = site.calibration.lightgbm[5]!.predicted! + 0.08));
+    expect(calibrationTitle(off, "lightgbm")).toBe("LightGBM: off by up to 8.0 percentage points");
   });
 });

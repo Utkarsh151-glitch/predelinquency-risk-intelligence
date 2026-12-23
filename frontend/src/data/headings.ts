@@ -1,7 +1,7 @@
 /** Every heading that states a result is chosen here, by the rules in docs/UI_DESIGN.md, so none can contradict the data. */
 import { decimal, signed } from "./format";
 import { largestSpread } from "./metrics";
-import { MODEL_IDS, type Site } from "./schema";
+import { MODEL_IDS, type CalibrationBin, type Site } from "./schema";
 
 export type Verdict = "tie" | "better" | "worse";
 
@@ -98,20 +98,27 @@ export function curveTitle({ curves }: Site, curve: "roc" | "pr"): string {
 }
 
 const LARGEST_ALLOWED_GAP = 0.05;
-type CalibratedModel = keyof Site["calibration"];
+export type CalibratedModel = keyof Site["calibration"];
 
 export function calibrationSummary({ calibration }: Site, model: CalibratedModel) {
   let largestGap = 0;
   let bins = 0;
   let missed = 0;
-  for (const { predicted, observed, interval } of calibration[model]) {
-    if (predicted === null || observed === null || interval === null) continue; // no customers in this bin
+  for (const bin of calibration[model]) {
+    if (!hasCustomers(bin)) continue;
     bins += 1;
-    largestGap = Math.max(largestGap, Math.abs(predicted - observed));
-    if (predicted < interval[0] || predicted > interval[1]) missed += 1;
+    largestGap = Math.max(largestGap, Math.abs(bin.predicted - bin.observed));
+    if (misses(bin)) missed += 1;
   }
   return { largestGap, bins, missed };
 }
+
+type FilledBin = { [Key in keyof CalibrationBin]: NonNullable<CalibrationBin[Key]> };
+export const hasCustomers = (bin: CalibrationBin): bin is FilledBin =>
+  bin.predicted !== null && bin.observed !== null && bin.interval !== null;
+
+/** A bin misses if the interval of the observed rate doesn't contain the predicted risk. */
+export const misses = ({ predicted, interval }: FilledBin) => predicted < interval[0] || predicted > interval[1];
 
 const percentagePoints = (gap: number) => `${decimal(gap * 100, 1)} percentage points`;
 
@@ -145,4 +152,12 @@ export function calibrationNote(site: Site): string {
     `for the ensemble. A bin misses when its 95% interval doesn’t contain the predicted risk. Even with perfect calibration, ` +
     `about ${expected} of ${bins} would miss by chance.`
   );
+}
+
+/** The title of one model's reliability diagram, by the same rule as the page heading. */
+export function calibrationTitle(site: Site, model: CalibratedModel): string {
+  const { largestGap, bins, missed } = calibrationSummary(site, model);
+  const name = model === "lightgbm" ? "LightGBM" : "Ensemble";
+  if (largestGap > LARGEST_ALLOWED_GAP) return `${name}: off by up to ${percentagePoints(largestGap)}`;
+  return missed > 0 ? `${name}: ${missed} of ${bins} bins miss` : `${name}: all ${bins} bins match`;
 }

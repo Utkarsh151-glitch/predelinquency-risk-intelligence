@@ -1,6 +1,6 @@
 /** Every reusable piece on one page, with the real data. Development only: the public build leaves it out. */
 import { useMemo, useState } from "react";
-import { drawCurve, drawGroups, type CurveView } from "../charts/draw";
+import { drawBars, drawCurve, type CurveView } from "../charts/draw";
 import { IntervalChart } from "../charts/IntervalChart";
 import { PlotChart } from "../charts/PlotChart";
 import { Responsive } from "../charts/Responsive";
@@ -18,6 +18,7 @@ import { decimal, integer, percent, signed } from "../data/format";
 import {
   calibrationHeading, calibrationNote, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict,
 } from "../data/headings";
+import { groupBars } from "../data/drivers";
 import { MODEL_NAMES } from "../data/models";
 import { MODEL_IDS, type ModelId } from "../data/schema";
 import { useSite } from "../data/SiteData";
@@ -31,7 +32,7 @@ export default function Components() {
   const [cutoff, setCutoff] = useState(0.5);
   const [view, setView] = useState<CurveView>("full");
   const roc = useMemo(() => drawCurve(site, "roc", view), [site, view]);
-  const groups = useMemo(() => drawGroups(site), [site]);
+  const groups = useMemo(() => drawBars(groupBars(site), { axis: "Mean absolute SHAP value, log-odds", format: (v) => decimal(v, 2), marginLeft: 92 }), [site]);
 
   const tested = `${integer(site.evaluation.customers)} test customers, evaluated once.`;
   const metric = ORDER.map((id) => ({ model: id, estimate: site.models[id].amex_metric }));
