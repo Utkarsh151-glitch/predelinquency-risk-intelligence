@@ -86,7 +86,7 @@ Contrast is measured with the WCAG formula. Text needs 4.5, and lines and marks 
 | `--muted` | Captions, axis text | `#5a6067` | 6.4 | `#a6adb4` | 7.8 |
 | `--axis` | Axis lines, zero lines | `#858b92` | 3.4 | `#7d848b` | 4.7 |
 | `--rule` | Grid, separators (decorative) | `#d9dcdf` | 1.4 | `#363b40` | 1.6 |
-| `--accent` | Links, buttons, focus, sliders | `#565c00` | 7.2 | `#c9cf5a` | 10.5 |
+| `--accent` | Links, buttons, focus, sliders | `#565c00` | 7.2 | `#b4ba52` | 8.5 |
 | `--lightgbm` | LightGBM ● | `#2a78c4` | 4.6 | `#338ced` | 5.1 |
 | `--gru` | GRU ■ | `#cf5a12` | 4.1 | `#e76624` | 5.3 |
 | `--ensemble` | Ensemble ◆ | `#008a72` | 4.3 | `#00a888` | 5.8 |
@@ -98,12 +98,12 @@ Contrast is measured with the WCAG formula. Text needs 4.5, and lines and marks 
 
 | Risk band | Light | Its text | Dark | Its text |
 | --- | --- | --- | --- | --- |
-| Low, below 0.40 | `#e6d6e2` | ink, 12.3 | `#4a3546` | ink, 9.6 |
-| Medium, 0.40 to 0.70 | `#b07aa3` | ink, 5.0 | `#b787ac` | surface, 5.9 |
-| High, from 0.70 | `#6a1f5b` | white, 10.7 | `#f3d9ec` | surface, 13.4 |
+| Low, below 0.40 | `#e6d6e2` | ink, 12.3 | `#43303f` | ink, 10.4 |
+| Medium, 0.40 to 0.70 | `#b07aa3` | ink, 5.0 | `#8a4a7b` | ink, 5.4 |
+| High, from 0.70 | `#6a1f5b` | white, 10.7 | `#e45fbd` | surface, 5.6 |
 
-The risk bands are steps of one hue, so they keep their order in greyscale. In dark mode the order is reversed, so that
-"high" always stands out most. A band is always written out, never shown by colour alone.
+The risk bands are steps of one hue, so they keep their order in greyscale. "High" has the
+strongest colour in both modes. A band is always written out, never shown by colour alone.
 
 ## 4. Charts
 
@@ -233,6 +233,8 @@ Order: overall ranking, then the choice of a cut-off.
  Probabilities are relative to this subsampled dataset, not real default rates.
 ```
 
+- The full ROC chart says so on the chart when the curves overlap almost exactly (never more than 2 percentage points apart
+  from 1% false alarms onwards), and points to the zoomed view: 0 to 20% false alarms, 70 to 100% found.
 - Both curves mark the riskiest 4% and 10% of customers. These count every customer once, unlike the 4% inside the AmEx
   metric.
 - The number input accepts typing, and the arrow keys move both controls by 0.01.

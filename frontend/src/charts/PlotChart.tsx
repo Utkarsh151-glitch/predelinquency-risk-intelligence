@@ -2,7 +2,7 @@ import type { PlotOptions } from "@observablehq/plot";
 import { useEffect, useRef, useState } from "react";
 import { Responsive } from "./Responsive";
 
-type PlotLibrary = typeof import("@observablehq/plot");
+export type PlotLibrary = typeof import("@observablehq/plot");
 export type DrawPlot = (Plot: PlotLibrary, width: number) => PlotOptions;
 
 interface Props {

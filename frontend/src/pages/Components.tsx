@@ -1,6 +1,6 @@
 /** Every reusable piece on one page, with the real data. Development only: the public build leaves it out. */
 import { useMemo, useState } from "react";
-import { drawGroups, drawRoc } from "../charts/draw";
+import { drawGroups, drawRoc, type RocView } from "../charts/draw";
 import { IntervalChart, type IntervalRow } from "../charts/IntervalChart";
 import { PlotChart } from "../charts/PlotChart";
 import { Responsive } from "../charts/Responsive";
@@ -40,7 +40,8 @@ export default function Components() {
   const site = useSite();
   const [model, setModel] = useState<ModelId>("lightgbm");
   const [cutoff, setCutoff] = useState(0.5);
-  const roc = useMemo(() => drawRoc(site), [site]);
+  const [view, setView] = useState<RocView>("full");
+  const roc = useMemo(() => drawRoc(site, view), [site, view]);
   const groups = useMemo(() => drawGroups(site), [site]);
 
   const tested = `${integer(site.evaluation.customers)} test customers, evaluated once.`;
@@ -139,6 +140,12 @@ export default function Components() {
           }
         >
           <ModelLegend />
+          <Choice
+            legend="View"
+            value={view}
+            onChange={setView}
+            options={[{ value: "full", label: "Full range" }, { value: "zoomed", label: "Zoomed in" }]}
+          />
           <div style={{ maxWidth: 520 }}>
             <PlotChart height={480} draw={roc} label="ROC curves. All three rise steeply and stay close together, far above the line for guessing." />
           </div>
