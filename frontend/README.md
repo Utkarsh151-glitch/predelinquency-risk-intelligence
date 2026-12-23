@@ -12,3 +12,6 @@ npm run typecheck
 npm test
 npm run build       # writes dist/
 ```
+
+The build ends with `build/previews.tsx`. It writes one HTML file per page with that page's link preview tags, and draws the
+preview image from the data file. Set `SITE_URL` if the site isn't served from Vercel's production address.
