@@ -1,8 +1,11 @@
+import json
+
 import numpy as np
 import pytest
 
 from ml.amex import evaluate as ev
 from ml.amex import final_plots, results_table
+from ml.amex import schema as sc
 from ml.amex.ensemble import Ensemble
 
 
@@ -38,3 +41,10 @@ def test_an_interval_around_zero_is_a_tie():
     assert results_table.verdict([-0.001, 0.004]).startswith("tie")
     assert results_table.verdict([0.001, 0.004]) == "better"
     assert results_table.verdict([-0.004, -0.001]) == "worse"
+
+
+def test_model_card_matches_the_recorded_metrics():
+    card = (sc.ROOT / "docs" / "MODEL_CARD.md").read_text(encoding="utf-8")
+    recorded = json.loads((sc.ROOT / "ml" / "metrics.json").read_text(encoding="utf-8"))
+    assert recorded["split"] == "test"
+    assert results_table.fill(card, recorded) == card
