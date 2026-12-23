@@ -8,13 +8,13 @@ interface Props {
   source: string;
   /** The same numbers as the chart, as a DataTable. */
   table: ReactNode;
-  /** Open when the numbers are part of the page's story and not only a check. */
+  /** Open when the numbers are part of the page's story and not only a check. Narrow screens always start closed. */
   tableOpen?: boolean;
   children: ReactNode;
 }
 
 export function ChartFrame({ title, subtitle, source, table, tableOpen = false, children }: Props) {
-  const [open, setOpen] = useState(tableOpen);
+  const [open, setOpen] = useState(() => tableOpen && window.matchMedia("(min-width: 900px)").matches);
   const titleId = useId();
   const tableId = useId();
   return (

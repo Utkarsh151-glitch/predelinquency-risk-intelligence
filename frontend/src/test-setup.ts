@@ -5,5 +5,6 @@ if (typeof window !== "undefined") {
     unobserve() {}
     disconnect() {}
   };
+  window.matchMedia = () => ({ matches: true }) as MediaQueryList;
   Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 800 });
 }

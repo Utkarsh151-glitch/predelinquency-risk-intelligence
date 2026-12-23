@@ -42,6 +42,14 @@ describe("Overview", () => {
     expect(page.textContent).toContain(`${metrics.customers.toLocaleString("en-US")} test customers`);
   });
 
+  it("says in plain words what the riskiest 10% contain", async () => {
+    const text = (await open("/")).querySelector("#in-practice")!.textContent!;
+    const [found, share] = text.match(/[\d.]+%/g)!.slice(1) as [string, string];
+    expectShown(found, metrics.models.ensemble.metrics.precision_top_10pct);
+    expectShown(share, metrics.models.ensemble.metrics.recall_top_10pct);
+    expect(text).toContain("ranked by the ensemble");
+  });
+
   it("has a single large number and links to every other page", async () => {
     const page = await open("/");
     expect(page.querySelectorAll(".metric-headline")).toHaveLength(1);
@@ -96,6 +104,13 @@ describe("Model comparison", () => {
       const sign = key.startsWith("brier") ? -1 : 1;
       expect(result).toBe(interval_95[0]! * interval_95[1]! <= 0 ? "tie" : observed * sign > 0 ? "better" : "worse");
     });
+  });
+
+  it("starts with the full table closed on a narrow screen", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    await open("/models");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Show data" })).toHaveLength(2);
   });
 
   it("draws one chart per metric and recommends what the result supports", async () => {
