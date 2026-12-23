@@ -1,4 +1,5 @@
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -75,7 +76,7 @@ def test_a_missing_database_says_how_to_build_it(tmp_path, monkeypatch):
         cs.CustomerStore("nothing.db").summary("lightgbm")
 
 
-@pytest.mark.parametrize("path", ["../customers.db", "C:/customers.db", "//server/share/customers.db",
+@pytest.mark.parametrize("path", ["../customers.db", str(Path.home() / "customers.db"), "//server/share/customers.db",
                                   "data/customers.sqlite"])
 def test_files_outside_the_project_or_not_ignored_by_git_are_refused(path):
     with pytest.raises(ValueError, match="inside"):
