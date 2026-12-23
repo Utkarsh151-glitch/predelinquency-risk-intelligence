@@ -13,3 +13,65 @@
   border-color: var(--ink);
   background: var(--panel);
 }
+
+input {
+  accent-color: var(--accent);
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  border: 0;
+  font: var(--small);
+}
+.choice legend {
+  float: left; /* keeps the legend on the same line as the options */
+  padding: var(--space-2) 0;
+  color: var(--muted);
+}
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  cursor: pointer;
+}
+.choice input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  max-width: 560px;
+}
+.slider label {
+  font: var(--small);
+}
+.slider input[type="number"] {
+  width: 88px;
+  height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--axis);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 15px;
+}
+.slider input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+}
+.slider-limits {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+}

@@ -132,7 +132,14 @@
 .message h2 {
   font: var(--chart-title);
 }
+/* The title of a page and its introduction */
+.page-head {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+}
 .note {
+  max-width: 90ch;
   font: var(--small);
   color: var(--muted);
 }
