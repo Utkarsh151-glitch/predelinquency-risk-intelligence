@@ -134,6 +134,7 @@ states a result. The rules were written before the calibration bins were counted
 | Model comparison | "Ties" if the interval of the difference contains zero, otherwise "better" or "worse" |
 | Closeness of the metrics | The largest distance between two models on any metric, rounded up to two decimals |
 | Performance | "All three models rank defaulters well above non-defaulters" if the lower end of every ROC-AUC interval is at least 0.90. "Above" without "well" if every lower end is over 0.50. Otherwise "Not every model ranks defaulters better than chance" |
+| ROC and precision-recall titles | The lowest of the three models at 5% false alarms, and with half of the defaulters found, rounded down |
 | Calibration | One verdict per model. "Matches what happened" if every observed 95% interval contains the predicted value and no gap is over 5 percentage points. If only the gaps pass, the heading says how many bins miss. If a gap is over 5 percentage points, it gives the largest gap |
 
 With 20 bins, about one interval would miss by chance even if the calibration were perfect. The page says this next to the
@@ -244,6 +245,7 @@ Order: overall ranking, then the choice of a cut-off.
   metric.
 - The number input accepts typing, and the arrow keys move both controls by 0.01.
 - Numbers are read from the measured table for that cut-off and never interpolated.
+- Switching to weighted counts changes every figure, not only the matrix, so they always agree.
 
 ### Calibration
 
