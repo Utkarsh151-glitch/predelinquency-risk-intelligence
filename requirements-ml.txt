@@ -1,0 +1,9 @@
+# Data preparation, training and tests. The deployed API uses requirements.txt instead.
+# PyTorch with CUDA is installed separately, for example: uv pip install torch==2.16.0 --torch-backend=auto
+kaggle==2.2.6
+numpy==2.4.6
+polars==2.2.0
+psutil==7.2.2
+pyarrow==27.0.0
+pytest==9.2.0
+scikit-learn==1.9.1
