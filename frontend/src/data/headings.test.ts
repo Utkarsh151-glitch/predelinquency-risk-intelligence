@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import published from "../../public/data/site.json";
-import { calibrationHeading, calibrationNote, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict } from "./headings";
+import {
+  calibrationHeading, calibrationNote, closenessHeading, comparisonHeading, otherRankingMetrics, overviewHeading,
+  overviewReading, rankingHeading, recommendation, verdict,
+} from "./headings";
 import { parseSite } from "./load";
 import type { Site } from "./schema";
 
@@ -40,6 +43,29 @@ describe("model comparison", () => {
     expect(recommendation(intervals(TIE, WORSE))).toBe(
       "LightGBM: a single model that ties the ensemble on the main metric and explains each score exactly.");
     expect(recommendation(intervals(BETTER, WORSE))).toMatch(/^The ensemble/);
+  });
+});
+
+describe("the other statements on the comparison page", () => {
+  it("knows that a lower Brier score is better", () => {
+    expect(verdict([-0.2, -0.1], true)).toBe("better");
+    expect(verdict([0.1, 0.2], true)).toBe("worse");
+    expect(verdict([-0.1, 0.1], true)).toBe("tie");
+  });
+  it("reads the Overview chart by the paired test, not by overlap", () => {
+    expect(overviewReading(intervals(TIE, WORSE))).toContain("it shows a tie between the ensemble and LightGBM");
+    expect(overviewReading(intervals(BETTER, WORSE))).toMatch(/overlap\. .* it shows that the ensemble is better/);
+  });
+  it("calls a gain small only if it is", () => {
+    const other = (value: number, interval: [number, number]) =>
+      change((site) => (site.differences.ensemble.pr_auc = { value, interval }));
+    expect(otherRankingMetrics(other(0.002, BETTER))).toContain("too small to matter much");
+    expect(otherRankingMetrics(other(0.015, BETTER))).not.toContain("too small");
+    expect(otherRankingMetrics(other(0, TIE))).toContain("better and tie");
+  });
+  it("rounds the largest distance up", () => {
+    const spread = change((site) => (site.models.gru.pr_auc.value = site.models.ensemble.pr_auc.value - 0.0301));
+    expect(closenessHeading(spread)).toBe("The models are within 0.04 of each other on every metric");
   });
 });
 

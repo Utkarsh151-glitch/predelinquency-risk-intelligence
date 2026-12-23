@@ -1,13 +1,14 @@
 /** Every heading that states a result is chosen here, by the rules in docs/UI_DESIGN.md, so none can contradict the data. */
-import { decimal } from "./format";
+import { decimal, signed } from "./format";
+import { largestSpread } from "./metrics";
 import { MODEL_IDS, type Site } from "./schema";
 
 export type Verdict = "tie" | "better" | "worse";
 
-/** For metrics where higher is better. A tie means the interval of the difference contains zero. */
-export function verdict([low, high]: readonly [number, number]): Verdict {
+/** A tie means the interval of the difference contains zero. */
+export function verdict([low, high]: readonly [number, number], lowerIsBetter = false): Verdict {
   if (low <= 0 && high >= 0) return "tie";
-  return low > 0 ? "better" : "worse";
+  return low > 0 !== lowerIsBetter ? "better" : "worse";
 }
 
 const mainVerdicts = ({ differences }: Site) => ({
@@ -28,6 +29,43 @@ export function comparisonHeading(site: Site): string {
   const second = { tie: "the GRU ties as well", better: "the GRU is better", worse: "the GRU is worse" }[gru];
   const tail = ensemble !== "tie" && gru === "tie" ? "the GRU ties with it" : second;
   return `The ensemble ${first} on the main metric, and ${tail}`;
+}
+
+/** The sentence under the Overview's chart. Overlapping intervals alone don't show a tie, so it points to the paired test. */
+export function overviewReading(site: Site): string {
+  const { ensemble, lightgbm } = site.models;
+  const overlap =
+    ensemble.amex_metric.interval[0] <= lightgbm.amex_metric.interval[1] &&
+    lightgbm.amex_metric.interval[0] <= ensemble.amex_metric.interval[1];
+  const result = {
+    tie: "shows a tie between the ensemble and LightGBM",
+    better: "shows that the ensemble is better than LightGBM",
+    worse: "shows that the ensemble is worse than LightGBM",
+  }[mainVerdicts(site).ensemble];
+  return (
+    `The intervals of the ensemble and LightGBM ${overlap ? "overlap" : "don’t overlap"}. ` +
+    `The proper test compares both on the same customers, and it ${result}.`
+  );
+}
+
+const SMALL_GAIN = 0.005;
+
+/** What the other two ranking metrics say about the ensemble, next to its result on the main metric. */
+export function otherRankingMetrics({ differences }: Site): string {
+  const { roc_auc: roc, pr_auc: pr } = differences.ensemble;
+  const verdicts = [verdict(roc.interval), verdict(pr.interval)];
+  const gaps = `ROC-AUC (${signed(roc.value)}) and PR-AUC (${signed(pr.value)})`;
+  if (verdicts.every((v) => v === "better")) {
+    const small = Math.max(roc.value, pr.value) < SMALL_GAIN;
+    return `The ensemble is ahead on ${gaps}. That is more than chance${small ? ", but too small to matter much in practice" : ""}.`;
+  }
+  return `On ${gaps}, the ensemble’s results against LightGBM are: ${verdicts.join(" and ")}.`;
+}
+
+/** Rounded up, so the statement is always true. */
+export function closenessHeading(site: Site): string {
+  const limit = Math.ceil(largestSpread(site) * 100 - 1e-9) / 100;
+  return `The models are within ${decimal(limit, 2)} of each other on every metric`;
 }
 
 export function recommendation(site: Site): string {
