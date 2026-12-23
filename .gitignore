@@ -29,3 +29,20 @@ ml/mlruns/
 # Derived data: rebuild with `python feature_engineering.py --with-target` / `python ml/train_model.py`
 data/predelinquency_features.csv
 data/predelinquency_training_data.csv
+
+# Virtual environments and test caches
+.venv/
+.pytest_cache/
+
+# Kaggle credentials
+kaggle.json
+.kaggle/
+
+# AmEx competition data: subject to competition rules, never commit
+# (get it with `python scripts/download_data.py`)
+data/raw/
+data/processed/
+data/splits/
+
+# Trained model binaries
+models/
