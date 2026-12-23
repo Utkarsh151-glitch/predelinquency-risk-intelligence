@@ -1,3 +1,4 @@
+import type * as z from "zod/mini";
 import { siteSchema, type Site } from "./schema";
 
 export const SITE_DATA_URL = "/data/site.json";
@@ -13,9 +14,7 @@ export class SiteDataError extends Error {
   }
 }
 
-type Issue = NonNullable<ReturnType<typeof siteSchema.safeParse>["error"]>["issues"][number];
-
-function describe(issue: Issue): string {
+function describe(issue: z.core.$ZodIssue): string {
   const place = issue.path.join(".") || "whole file";
   if (issue.code === "invalid_type") return `${place}: missing, or not of type ${issue.expected}`;
   if (issue.code === "unrecognized_keys") return `${place}: unknown field ${issue.keys.join(", ")}`;
@@ -23,8 +22,8 @@ function describe(issue: Issue): string {
   return `${place}: value not allowed`;
 }
 
-export function parseSite(data: unknown): Site {
-  const result = siteSchema.safeParse(data);
+export function parse<T>(schema: z.ZodMiniType<T>, data: unknown): T {
+  const result = schema.safeParse(data);
   if (result.success) return result.data;
   throw new SiteDataError(
     "The data file doesn’t have the expected contents.",
@@ -32,7 +31,10 @@ export function parseSite(data: unknown): Site {
   );
 }
 
-export async function loadSite(url = SITE_DATA_URL): Promise<Site> {
+export const parseSite = (data: unknown): Site => parse(siteSchema, data);
+
+/** Downloads a data file and checks it. Fails with a SiteDataError and never returns unchecked data. */
+export async function load<T>(url: string, schema: z.ZodMiniType<T>): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url);
@@ -46,5 +48,7 @@ export async function loadSite(url = SITE_DATA_URL): Promise<Site> {
   } catch {
     throw new SiteDataError("The data file isn’t valid JSON.");
   }
-  return parseSite(data);
+  return parse(schema, data);
 }
+
+export const loadSite = (url = SITE_DATA_URL): Promise<Site> => load(url, siteSchema);
