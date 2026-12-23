@@ -24,7 +24,7 @@ Never edit these files by hand.
 `scoring/` holds the function behind the what-if panel. It accepts the ID of a generated customer, a scope and slider values, and
 nothing else. It reads the trained models from `../models/serving/`, or from the folder in `SCORING_PACKAGE`. They are not in this
 repository: `python -m ml.amex.serving_export` writes them. `npm run dev` runs the same function. Without the models, the panel
-says that scoring is unavailable, and the comparison with Python is skipped.
+says that they can't be reached, and the comparison with Python is skipped.
 
 `npm run build:vercel` builds the site and the function for Vercel. It downloads the models from a private repository with
 `MODEL_REPO_TOKEN`, at the version in `scoring/model-version.json`.

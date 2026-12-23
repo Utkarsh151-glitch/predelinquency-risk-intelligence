@@ -161,7 +161,7 @@ pip install -r requirements.txt -r requirements-ml.txt     # and PyTorch, see th
 python -m pytest
 ```
 
-Without the model files, the what-if panel says that scoring is unavailable, and the comparison with Python is skipped.
+Without the model files, the what-if panel says that the models can't be reached, and the comparison with Python is skipped.
 
 ### Everything, with the data
 
