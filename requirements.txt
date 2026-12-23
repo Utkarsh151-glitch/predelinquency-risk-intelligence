@@ -10,7 +10,3 @@ polars==2.2.0
 psutil==7.2.2
 scikit-learn==1.9.1
 scipy==1.17.1
-
-# The old model. Removed together with its code.
-joblib==1.5.1
-pandas==2.2.3
