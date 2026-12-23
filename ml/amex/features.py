@@ -100,30 +100,43 @@ def build(split_names, statements_dir: Path = sc.STATEMENTS_DIR, customers_path:
     for name in split_names:
         if written[name] != len(ids[name]):
             raise ValueError(f"{name}: wrote {written[name]:,} customers, expected {len(ids[name]):,}")
+        (out_dir / f"{name}.npy").unlink(missing_ok=True)
         shutil.rmtree(out_dir / name, ignore_errors=True)
         tmp[name].rename(out_dir / name)
         on_disk = sum(p.stat().st_size for p in (out_dir / name).glob("*.parquet")) / GIB
         print(f"{name}: {written[name]:,} customers, {on_disk:.2f} GiB on disk")
 
 
-def load_matrix(split: str, features_dir: Path = FEATURES_DIR):
-    """Return (X, y, customer_idx, feature names, categorical names).
-
-    X is a float32 matrix backed by a file on disk, so Windows can drop it from RAM when memory is short.
-    """
-    parts = sorted((features_dir / split).glob("*.parquet"))
-    if not parts:
-        raise FileNotFoundError(f"No features for '{split}'. Run: python -m ml.amex.features")
-    names = [c for c in pl.read_parquet_schema(parts[0]) if c not in (sc.IDX, sc.TARGET)]
-    index = pl.read_parquet(parts, columns=[sc.IDX, sc.TARGET])
-    X = np.lib.format.open_memmap(features_dir / f"{split}.npy", mode="w+", dtype=np.float32,
-                                  shape=(index.height, len(names)))
+def _write_matrix(parts: list[Path], names: list[str], n_rows: int, path: Path) -> None:
+    tmp = path.with_suffix(".tmp.npy")
+    X = np.lib.format.open_memmap(tmp, mode="w+", dtype=np.float32, shape=(n_rows, len(names)))
     row = 0
     for part in parts:
         block = pl.read_parquet(part, columns=names).select(pl.all().cast(pl.Float32)).to_numpy()
         X[row:row + len(block)] = block
         row += len(block)
     X.flush()
+    del X  # Windows cannot rename a file that is still mapped
+    tmp.replace(path)
+
+
+def load_matrix(split: str, features_dir: Path = FEATURES_DIR):
+    """Return (X, y, customer_idx, feature names, categorical names).
+
+    X is a read-only float32 matrix backed by a file on disk, so Windows can drop it from RAM when memory is short.
+    The file is written on first use and reused until the features are rebuilt.
+    """
+    parts = sorted((features_dir / split).glob("*.parquet"))
+    if not parts:
+        raise FileNotFoundError(f"No features for '{split}'. Run: python -m ml.amex.features")
+    names = [c for c in pl.read_parquet_schema(parts[0]) if c not in (sc.IDX, sc.TARGET)]
+    index = pl.read_parquet(parts, columns=[sc.IDX, sc.TARGET])
+    matrix = features_dir / f"{split}.npy"
+    if not matrix.exists():
+        _write_matrix(parts, names, index.height, matrix)
+    X = np.load(matrix, mmap_mode="r")
+    if X.shape != (index.height, len(names)):
+        raise ValueError(f"{matrix} does not match the feature table. Delete it and run again.")
     return X, index[sc.TARGET].to_numpy(), index[sc.IDX].to_numpy(), names, [f"{c}_last" for c in sc.CATEGORICAL]
 
 

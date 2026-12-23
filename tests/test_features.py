@@ -68,3 +68,14 @@ def test_build_and_load(raw_files):
         assert set(categorical) <= set(names)
         assert np.array_equal(X[:, names.index("n_statements")], expected["n_statements"].to_numpy())
         assert np.nanmin(X[:, [names.index(c) for c in categorical]]) >= 0
+
+
+def test_matrix_is_reused_and_replaced_when_features_change(raw_files):
+    data_csv, labels_csv, processed, _ = raw_files
+    save_splits(make_splits(convert(data_csv, labels_csv, processed, rows_per_part=100)), processed / "splits")
+    paths = processed / "statements", processed / "customers.parquet", processed / "splits", processed / "features"
+    ft.build(["val"], *paths)
+    first = np.array(ft.load_matrix("val", paths[-1])[0])
+    assert np.array_equal(ft.load_matrix("val", paths[-1])[0], first, equal_nan=True)
+    ft.build(["val"], *paths)
+    assert not (paths[-1] / "val.npy").exists()
