@@ -10,10 +10,10 @@ Run from the repo root:  python -m ml.amex.verify
 import argparse
 import csv
 import datetime as dt
-import math
 import random
 import sys
 from pathlib import Path
+from typing import Iterator
 
 import numpy as np
 import polars as pl
@@ -21,50 +21,88 @@ import polars as pl
 from ml.amex import schema as sc
 from ml.amex.memory import MemoryTracker, require_free_memory
 
+CHUNK_BYTES = 128 * 2**20
 SUM_TOLERANCE = 1e-5  # relative to the sum of absolute values; parquet stores float32
 
 
-def _stats(columns: list[str]) -> list[pl.Expr]:
-    out = []
-    for c in columns:
-        x = pl.col(c).cast(pl.Float64)
-        out += [x.null_count().alias(f"{c}|nulls"), x.sum().alias(f"{c}|sum"), x.abs().sum().alias(f"{c}|abs"),
-                x.min().alias(f"{c}|min"), x.max().alias(f"{c}|max")]
-    return out
+def same_float32(a: float | None, b: float | None) -> bool:
+    """Equal up to one float32 step: parsers may round a value halfway between two float32 numbers differently."""
+    if a is None or b is None:
+        return a is b
+    if np.isnan(a) or np.isnan(b):
+        return bool(np.isnan(a) and np.isnan(b))
+    return abs(np.float32(a) - np.float32(b)) <= np.spacing(abs(np.float32(a)))
 
 
-def compare_totals(train_csv: Path, out_dir: Path) -> list[str]:
-    customers = pl.read_parquet(out_dir / "customers.parquet")
-    parquet = pl.scan_parquet(out_dir / "statements" / "*.parquet")
+def _chunk_stats(df: pl.DataFrame, numeric: list[str]) -> dict[str, np.ndarray]:
+    """Per column: missing, sum, sum of absolute values, min, max. Chunks are combined by merge_stats."""
+    x = df.select(pl.col(numeric).cast(pl.Float64))
+    parts = (x.null_count(), x.sum(), x.select(pl.all().abs().sum()), x.min(), x.max())
+    nulls, total, absolute, low, high = (
+        np.array([np.nan if v is None else v for v in part.row(0)], dtype=np.float64) for part in parts
+    )
+    return {"nulls": nulls, "sum": total, "abs": absolute, "min": low, "max": high}
+
+
+def merge_stats(a: dict | None, b: dict) -> dict:
+    if a is None:
+        return b
+    combine = {"nulls": np.add, "sum": np.add, "abs": np.add, "min": np.fmin, "max": np.fmax}
+    return {name: f(a[name], b[name]) for name, f in combine.items()}
+
+
+def csv_chunks(path: Path, columns: list[str], chunk_bytes: int = CHUNK_BYTES) -> Iterator[pl.DataFrame]:
+    """Parse the CSV with polars, a fixed number of bytes at a time, cutting only at line ends."""
+    schema = {c: pl.String if c in (sc.ID, sc.DATE, *sc.TEXT_CATEGORIES) else pl.Float64 for c in columns}
+    with open(path, "rb") as f:
+        f.readline()
+        while data := f.read(chunk_bytes):
+            yield pl.read_csv(data + f.readline(), has_header=False, schema=schema)
+
+
+def compare_totals(train_csv: Path, out_dir: Path, chunk_bytes: int = CHUNK_BYTES) -> list[str]:
     header = pl.read_csv(train_csv, n_rows=0).columns
-    numeric = [c for c in header if c not in (sc.ID, sc.DATE, *sc.TEXT_CATEGORIES)]
-    overrides = {c: pl.Float64 for c in numeric} | {c: pl.String for c in (sc.ID, sc.DATE, *sc.TEXT_CATEGORIES)}
+    text = list(sc.TEXT_CATEGORIES)
+    numeric = [c for c in header if c not in (sc.ID, sc.DATE, *text)]
+    customers = pl.read_parquet(out_dir / "customers.parquet")
 
-    raw = pl.scan_csv(train_csv, schema_overrides=overrides)
-    text_nulls = [pl.col(c).null_count().alias(f"{c}|nulls") for c in sc.TEXT_CATEGORIES]
-    a = raw.select(pl.len().alias("rows"), pl.col(sc.ID).n_unique().alias("customers"), *text_nulls,
-                   *_stats(numeric)).collect(engine="streaming").row(0, named=True)
-    b = parquet.select(pl.len().alias("rows"), pl.col(sc.IDX).n_unique().alias("customers"), *text_nulls,
-                       *_stats(numeric)).collect(engine="streaming").row(0, named=True)
+    a = b = None
+    ids: set[str] = set()
+    indexes: set[int] = set()
+    rows = {"CSV": 0, "Parquet": 0}
+    text_missing = {"CSV": np.zeros(len(text), int), "Parquet": np.zeros(len(text), int)}
+    for df in csv_chunks(train_csv, header, chunk_bytes):
+        require_free_memory()
+        a = merge_stats(a, _chunk_stats(df, numeric))
+        ids.update(df[sc.ID].unique())
+        rows["CSV"] += df.height
+        text_missing["CSV"] += df.select(text).null_count().row(0)
+    for part in sorted((out_dir / "statements").glob("*.parquet")):
+        df = pl.read_parquet(part)
+        b = merge_stats(b, _chunk_stats(df, numeric))
+        indexes.update(df[sc.IDX].unique())
+        rows["Parquet"] += df.height
+        text_missing["Parquet"] += df.select(text).null_count().row(0)
 
     problems = []
-    if customers["n_statements"].sum() != a["rows"] or customers.height != a["customers"]:
-        problems.append("customers.parquet does not match the CSV")
-    for key in a:
-        name, _, stat = key.partition("|")
-        if stat == "abs":
-            continue
-        if stat == "sum":
-            ok = abs(a[key] - b[key]) <= SUM_TOLERANCE * max(a[f"{name}|abs"], 1.0)
-        elif stat in ("min", "max"):
-            ok = (a[key] is None and b[key] is None) or np.float32(a[key]) == np.float32(b[key])
-        else:
-            ok = a[key] == b[key]
-        if not ok:
-            problems.append(f"{key}: CSV {a[key]} vs parquet {b[key]}")
-    print(f"CSV:     {a['rows']:,} rows, {a['customers']:,} customers")
-    print(f"Parquet: {b['rows']:,} rows, {b['customers']:,} customers")
-    print(f"Columns compared: {len(numeric)} numeric (missing, sum, min, max), {len(sc.TEXT_CATEGORIES)} text (missing)")
+    if rows["CSV"] != rows["Parquet"] or customers["n_statements"].sum() != rows["CSV"]:
+        problems.append(f"row counts differ: {rows}, customers.parquet {customers['n_statements'].sum()}")
+    if ids != set(customers[sc.ID]) or indexes != set(customers[sc.IDX]):
+        problems.append("the sets of customers differ")
+    for i, c in enumerate(text):
+        if text_missing["CSV"][i] != text_missing["Parquet"][i]:
+            problems.append(f"{c}|nulls: CSV {text_missing['CSV'][i]} vs parquet {text_missing['Parquet'][i]}")
+    for i, c in enumerate(numeric):
+        close = {
+            "nulls": a["nulls"][i] == b["nulls"][i],
+            "sum": abs(a["sum"][i] - b["sum"][i]) <= SUM_TOLERANCE * max(a["abs"][i], 1.0),
+            "min": same_float32(a["min"][i], b["min"][i]),
+            "max": same_float32(a["max"][i], b["max"][i]),
+        }
+        problems += [f"{c}|{k}: CSV {a[k][i]} vs parquet {b[k][i]}" for k, ok in close.items() if not ok]
+    print(f"CSV:     {rows['CSV']:,} rows, {len(ids):,} customers")
+    print(f"Parquet: {rows['Parquet']:,} rows, {len(indexes):,} customers")
+    print(f"Columns compared: {len(numeric)} numeric (missing, sum, min, max), {len(text)} text (missing)")
     return problems
 
 
@@ -114,11 +152,7 @@ def compare_rows(train_csv: Path, out_dir: Path, count: int = 200, seed: int = 0
             if column == sc.ID:
                 continue
             want = _expected(column, text)
-            same = got[column] == want or (
-                isinstance(want, float) and got[column] is not None
-                and math.isclose(got[column], want, rel_tol=2e-7, abs_tol=1e-12)
-            )
-            if not same:
+            if not (same_float32(want, got[column]) if isinstance(want, float) else got[column] == want):
                 problems.append(f"{r[sc.ID][:12]} {r[sc.DATE]} {column}: CSV {want} vs parquet {got[column]}")
     print(f"Spot check: {len(rows)} random rows, {len(rows) * (len(rows[0]) - 1):,} values compared")
     return problems

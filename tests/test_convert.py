@@ -1,10 +1,11 @@
+import numpy as np
 import polars as pl
 import pytest
 
 from ml.amex import schema as sc
 from ml.amex.convert import convert
 from ml.amex.memory import LowMemoryError, require_free_memory
-from ml.amex.verify import compare_rows, compare_totals
+from ml.amex.verify import compare_rows, compare_totals, same_float32
 
 
 @pytest.fixture
@@ -19,6 +20,7 @@ def test_output_matches_csv(converted):
     data_csv, _, out, rows, customers = converted
     assert customers["n_statements"].sum() == len(rows)
     assert compare_totals(data_csv, out) == []
+    assert compare_totals(data_csv, out, chunk_bytes=3000) == []  # chunk size must not matter
     assert compare_rows(data_csv, out, count=100) == []
 
 
@@ -69,3 +71,10 @@ def test_verification_notices_a_changed_value(converted):
 def test_low_memory_guard():
     with pytest.raises(LowMemoryError):
         require_free_memory(limit=2**60)
+
+
+def test_same_float32_allows_one_rounding_step_only():
+    x = np.float32(0.3)
+    one, two = x + np.spacing(x), x + 2 * np.spacing(x)
+    assert same_float32(x, one) and same_float32(None, None)
+    assert not same_float32(x, two) and not same_float32(x, None) and not same_float32(None, x)
