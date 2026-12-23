@@ -38,7 +38,8 @@ class StatementGRU(nn.Module):
         for i, layer in enumerate(self.gru):
             states, _ = layer(states if i == 0 else self.between(states))
         if self.attention is None:
-            pooled = states[torch.arange(len(x), device=x.device), length - 1]
+            last = (length - 1)[:, None, None].expand(-1, 1, states.shape[2])
+            pooled = states.gather(1, last).squeeze(1)
         else:
             real = steps[None, :] < length[:, None]
             weight = self.attention(states).squeeze(-1).float().masked_fill(~real, float("-inf")).softmax(dim=1)
