@@ -47,8 +47,8 @@ How to read this:
 - **The main comparison is a tie.** The plan named ensemble minus LightGBM on the weighted AmEx metric as the main
   comparison, and its interval contains zero. The gains on the other metrics are larger than chance, but too small to
   matter much in practice.
-- **LightGBM alone is the sensible default.** It is one model, runs on a CPU and can explain each score. The GRU adds a
-  second pipeline for a very small gain.
+- **LightGBM alone is the sensible default.** It is a single model that ties the ensemble on the main metric and explains
+  each score exactly. The GRU adds a second pipeline for a very small gain.
 - **The weighted AmEx metric** is the average of a normalized Gini and the share of defaults found in the riskiest 4%.
   It counts each non-defaulter 20 times, because Kaggle kept only 5% of them. All other metrics are unweighted.
 - **Recall in the riskiest 4% is limited by the group size.** With 25.89% of customers defaulting, flagging 4% can find
@@ -118,28 +118,8 @@ A portfolio project that shows an honest comparison on real data. It is not mean
 
 ## How to reproduce
 
-Accept the competition rules, save a Kaggle API token as `~/.kaggle/access_token`, and run from the repo root:
-
-```
-pip install -r requirements-ml.txt               # and PyTorch with CUDA, see the note in that file
-python scripts/download_data.py
-python -m ml.amex.convert
-python -m ml.amex.verify
-python -m ml.amex.splits
-python -m ml.amex.features
-python -m ml.amex.train_lgbm
-python -m ml.amex.sequences
-python -m ml.amex.train_gru --name final --seed 42
-python -m ml.amex.train_gru --name final --seed 43
-python -m ml.amex.ensemble
-python -m ml.amex.evaluate --split val           # rehearsal
-python -m ml.amex.features --splits test
-python -m ml.amex.sequences --splits test
-python -m ml.amex.evaluate --split test
-python -m ml.amex.explain_lgbm --split test
-python -m ml.amex.final_plots
-python -m ml.amex.results_table docs/MODEL_CARD.md
-```
+The [README](../README.md#everything-with-the-data) lists every command in order, from the download to the site. You need a
+Kaggle account that has accepted the competition rules.
 
 The evaluation compares the model files with the fingerprints in the plan. Models you train yourself will have other
 fingerprints, because training on a GPU doesn't repeat exactly. Put your own fingerprints in the plan and commit it
