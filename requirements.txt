@@ -1,7 +1,6 @@
 fastapi==0.116.1
 uvicorn[standard]==0.35.0
 pydantic==2.11.7
-pymongo==4.11.1
 
 # Scoring with the trained models. Keep these in step with requirements-ml.txt.
 lightgbm==4.7.0

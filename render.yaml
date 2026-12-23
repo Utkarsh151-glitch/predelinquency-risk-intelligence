@@ -12,6 +12,4 @@ services:
         value: /opt/render/project/src
       - key: ALLOWED_ORIGINS
         value: https://barclays-predelinquency.vercel.app
-      - key: MONGODB_URI
-        sync: false
 
