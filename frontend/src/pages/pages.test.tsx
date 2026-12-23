@@ -221,3 +221,22 @@ describe("What drives risk", () => {
     expect(page.textContent).toContain("not what causes a default");
   });
 });
+
+describe("Data", () => {
+  it("shows the sampled and the weighted default rate", async () => {
+    await open("/data");
+    openTables();
+    const [raw, weighted] = rowsOf(screen.getByRole("table", { name: /who defaulted$/ })).map((cells) => cells[1]!) as [string, string];
+    const { defaults, non_defaults } = published.dataset;
+    expectShown(raw, defaults / (defaults + non_defaults));
+    expectShown(weighted, defaults / (defaults + 20 * non_defaults));
+  });
+
+  it("counts every customer once by number of statements", async () => {
+    await open("/data");
+    openTables();
+    const rows = rowsOf(screen.getByRole("table", { name: /by number of statements/ }));
+    expect(rows.map(([statements]) => Number(statements))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    expect(rows.reduce((sum, cells) => sum + Number(cells[1]!.replaceAll(",", "")), 0)).toBe(published.dataset.customers);
+  });
+});
