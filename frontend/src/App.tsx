@@ -10,6 +10,7 @@ import { PUBLIC_PAGES } from "./pages/registry";
 const PAGES: Record<string, ComponentType> = {
   "/": lazy(() => import("./pages/Overview")),
   "/models": lazy(() => import("./pages/ModelComparison")),
+  "/performance": lazy(() => import("./pages/Performance")),
 };
 
 // In the public build this condition is false, so the page and its code are left out.

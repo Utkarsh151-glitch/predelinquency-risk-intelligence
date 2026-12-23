@@ -1,5 +1,5 @@
 /** Checks the finished pages against ml/metrics.json itself, not against the site's own data file. */
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import metrics from "../../../ml/metrics.json";
@@ -118,5 +118,63 @@ describe("Model comparison", () => {
     expect(page.querySelectorAll(".chart-grid svg")).toHaveLength(METRICS.length);
     expect(page.textContent).toContain(
       "LightGBM: a single model that ties the ensemble on the main metric and explains each score exactly.");
+  });
+});
+
+describe("Performance", () => {
+  const show = (page: HTMLElement) => ({
+    facts: [...page.querySelectorAll(".explorer dd")].map((node) => node.textContent!),
+    counts: [...page.querySelectorAll(".matrix td .num")].map((node) => Number(node.textContent!.replaceAll(",", ""))),
+  });
+  const setCutoff = (value: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value } });
+
+  it.each(["0.01", "0.10", "0.50", "0.90", "0.99"])("shows the measured result at a cut-off of %s for every model", async (cutoff) => {
+    const page = await open("/performance");
+    const row = metrics.thresholds.probability.indexOf(Number(cutoff));
+    setCutoff(cutoff);
+    for (const [id, name] of [["lightgbm", "LightGBM"], ["gru", "GRU"], ["ensemble", "Ensemble"]] as const) {
+      fireEvent.click(screen.getByRole("radio", { name }));
+      const measured = metrics.thresholds[id];
+      const [flagged, found] = [measured.flagged[row]!, measured.defaults_found[row]!];
+      const { facts, counts } = show(page);
+      expectShown(facts[0]!, flagged / metrics.customers);
+      expectShown(facts[1]!, measured.precision[row]!);
+      expectShown(facts[2]!, measured.recall[row]!);
+      expect(counts.slice(0, 1)).toEqual([found]);
+      expect(counts[2]).toBe(flagged - found);
+      expect(counts.reduce((a, b) => a + b)).toBe(metrics.customers);
+    }
+  });
+
+  it("weights the non-defaulters in every figure, not only in the matrix", async () => {
+    const page = await open("/performance");
+    const raw = show(page);
+    fireEvent.click(screen.getByRole("radio", { name: /Weighted/ }));
+    const { facts, counts } = show(page);
+    expect(counts).toEqual([raw.counts[0], raw.counts[1], raw.counts[2]! * 20, raw.counts[3]! * 20]);
+    expectShown(facts[0]!, (counts[0]! + counts[2]!) / counts.reduce((a, b) => a + b));
+    expectShown(facts[1]!, counts[0]! / (counts[0]! + counts[2]!));
+    expect(facts[2]).toBe(raw.facts[2]);
+  });
+
+  it("ignores a cut-off outside the measured range", async () => {
+    const page = await open("/performance");
+    const before = show(page);
+    setCutoff("1.5");
+    setCutoff("");
+    expect(show(page)).toEqual(before);
+  });
+
+  it("lists every measured point of both curves", async () => {
+    await open("/performance");
+    screen.getAllByRole("button", { name: "Show data" }).forEach((button) => fireEvent.click(button));
+    const roc = rowsOf(screen.getByRole("table", { name: /defaulters found, for/ }));
+    const pr = rowsOf(screen.getByRole("table", { name: /flagged customers who defaulted, for/ }));
+    expect(roc).toHaveLength(metrics.curves.false_positive_rate.length);
+    expect(pr).toHaveLength(metrics.curves.recall.length);
+    (["lightgbm", "gru", "ensemble"] as const).forEach((id, j) => {
+      roc.forEach((cells, i) => expectShown(cells[j + 1]!, metrics.curves[id].tpr[i]!));
+      pr.forEach((cells, i) => expectShown(cells[j + 1]!, metrics.curves[id].precision[i]!));
+    });
   });
 });

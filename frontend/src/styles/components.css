@@ -150,9 +150,47 @@ tbody th {
 .facts dd {
   font-weight: 600;
 }
+.facts dd.num {
+  font-size: 21px;
+  font-weight: 500; /* the heaviest weight we load */
+  line-height: 28px;
+}
 
 .next-page {
   max-width: none;
   padding-top: var(--space-4);
   border-top: 1px solid var(--rule);
+}
+
+/* Two charts to compare, side by side from tablet width */
+.chart-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+/* Threshold explorer */
+.explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+.explorer > * {
+  min-width: 0;
+}
+.matrix {
+  max-width: 720px;
+  table-layout: fixed;
+}
+.matrix th,
+.matrix td {
+  white-space: normal;
+}
+.matrix tbody td {
+  color: var(--muted);
+}
+.matrix .num {
+  display: block;
+  color: var(--ink);
+  font-size: 21px;
+  line-height: 28px;
 }
