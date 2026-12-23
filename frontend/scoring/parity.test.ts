@@ -57,7 +57,7 @@ describe.skipIf(!process.env.SCORING_PACKAGE && !hasPackage(PACKAGE_DIR))("TypeS
       MODELS.forEach((model, j) => keep(model, Math.abs(result.scores[model].probability - scores[i * MODELS.length + j]!)));
       result.reasons.forEach((value, j) => keep("reasons", Math.abs(value - reasons[i * groups + j]!)));
     }
-    console.info("Largest differences from Python:", largest);
+    process.stdout.write(`Largest differences from Python: ${JSON.stringify(largest)}\n`);
     for (const gap of Object.values(largest)) expect(gap).toBeLessThan(TOLERANCE);
   }, 120_000);
 });
