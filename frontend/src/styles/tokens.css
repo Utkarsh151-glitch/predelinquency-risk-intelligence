@@ -39,10 +39,10 @@
 
   --risk-low: #43303f;
   --risk-low-text: #eceef0;
-  --risk-medium: #8a4a7b;
+  --risk-medium: #7a4a70;
   --risk-medium-text: #eceef0;
-  --risk-high: #e45fbd;
-  --risk-high-text: #17191b;
+  --risk-high: #c43c96;
+  --risk-high-text: #ffffff;
 }
 
 :root {
