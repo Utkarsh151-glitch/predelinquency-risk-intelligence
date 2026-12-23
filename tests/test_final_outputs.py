@@ -30,6 +30,14 @@ def test_table_shows_the_measured_numbers(report):
     assert table.count("not applicable") == 2
 
 
+def test_short_table_keeps_all_models_and_the_main_comparison(report):
+    table = results_table.results_markdown(report, short=True)
+    for model in report["models"].values():
+        assert f"{model['metrics']['amex_metric']:.4f}" in table
+    assert "Ensemble − LightGBM" in table and "GRU − LightGBM" in table
+    assert len(table) < len(results_table.results_markdown(report))
+
+
 def test_fill_replaces_only_the_marked_part(report):
     document = f"top\n{results_table.START}\nold numbers\n{results_table.END}\nbottom\n"
     filled = results_table.fill(document, report)
