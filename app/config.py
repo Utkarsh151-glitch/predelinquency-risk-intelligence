@@ -19,3 +19,13 @@ ALLOWED_ORIGINS = _csv_env(
     "ALLOWED_ORIGINS",
     "http://localhost:5173,http://127.0.0.1:5173",
 )
+
+# Risk bands, as calibrated probabilities. A customer exactly on a cut-off belongs to the higher band.
+HIGH_RISK = 0.70
+MEDIUM_RISK = 0.40
+
+
+def risk_level(probability: float) -> str:
+    if probability >= HIGH_RISK:
+        return "HIGH"
+    return "MEDIUM" if probability >= MEDIUM_RISK else "LOW"

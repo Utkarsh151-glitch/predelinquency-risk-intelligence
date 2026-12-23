@@ -5,6 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from app.config import risk_level
 from app.models import CustomerRawInput
 from feature_engineering import FEATURE_COLUMNS, engineer_features
 
@@ -107,14 +108,6 @@ def _predict_probability(X: pd.DataFrame) -> float:
     return max(0.0, min(1.0, prediction))
 
 
-def _risk_level(probability: float) -> str:
-    if probability >= 0.70:
-        return "HIGH"
-    if probability >= 0.40:
-        return "MEDIUM"
-    return "LOW"
-
-
 def _top_contributing_features(X: pd.DataFrame, top_k: int = 3) -> List[dict]:
     row = X.iloc[0]
     base_magnitude = np.log1p(np.abs(row.astype(float)))
@@ -142,7 +135,7 @@ def predict_from_raw_input(customer: CustomerRawInput) -> Tuple[float, str, List
     X = _align_model_features(feature_df, raw_df)
 
     probability = _predict_probability(X)
-    risk_level = _risk_level(probability)
+    level = risk_level(probability)
     top_features = _top_contributing_features(X, top_k=3)
 
-    return probability, risk_level, top_features
+    return probability, level, top_features

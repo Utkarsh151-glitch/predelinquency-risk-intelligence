@@ -16,7 +16,7 @@ dns.resolver.default_resolver.nameservers = ['8.8.8.8', '8.8.4.4']
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
 
-from app.config import MONGODB_URI, MONGODB_DB_NAME
+from app.config import MONGODB_URI, MONGODB_DB_NAME, risk_level
 
 MODEL_PATH = ROOT_DIR / "ml" / "risk_model.pkl"
 FEATURES_PATH = ROOT_DIR / "data" / "predelinquency_features.csv"
@@ -24,11 +24,6 @@ FEATURES_PATH = ROOT_DIR / "data" / "predelinquency_features.csv"
 def _normalize_customer_id(customer_id) -> str:
     if pd.isna(customer_id): return ""
     return str(int(customer_id)) if isinstance(customer_id, (float, np.floating)) and customer_id.is_integer() else str(customer_id)
-
-def _risk_level(probability: float) -> str:
-    if probability > 0.7: return "HIGH"
-    if probability > 0.4: return "MEDIUM"
-    return "LOW"
 
 def _infer_model_features(model, columns) -> list[str]:
     if hasattr(model, "feature_names_in_"):
@@ -79,7 +74,7 @@ def ingest_data():
         probabilities = _predict_probabilities(model, X)
         
         chunk["risk_score"] = probabilities.astype(float)
-        chunk["risk_level"] = chunk["risk_score"].apply(_risk_level)
+        chunk["risk_level"] = chunk["risk_score"].apply(risk_level)
         chunk["timestamp"] = datetime.utcnow().isoformat()
         
         # Prepare for MongoDB
