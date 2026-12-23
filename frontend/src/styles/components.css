@@ -194,3 +194,63 @@ tbody th {
   font-size: 21px;
   line-height: 28px;
 }
+
+/* The steps on the Method page: a row on wide screens, a column below */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-5);
+  list-style: none;
+  font: var(--small);
+}
+.pipeline li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--ink);
+  color: var(--muted);
+}
+.pipeline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pipeline li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--space-5));
+  width: var(--space-5);
+  color: var(--ink);
+  line-height: 0;
+  text-align: center;
+}
+.pipeline-model {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (max-width: 1080px) {
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+  .pipeline li:not(:last-child)::after {
+    content: "↓";
+    top: auto;
+    right: auto;
+    bottom: calc(-0.5 * var(--space-5));
+    left: 0;
+  }
+}
+
+/* A list of statements */
+.points {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--column, 68ch);
+  list-style: none;
+}
+.points strong {
+  font-weight: 600;
+}

@@ -2,6 +2,7 @@ export const SITE_NAME = "Pre-delinquency risk";
 export const AUTHOR = "Utkarsh Vaibhav";
 
 const REPOSITORY = "https://github.com/Utkarsh151-glitch/predelinquency-risk-intelligence";
+export const repositoryCommit = (hash: string) => `${REPOSITORY}/commit/${hash}`;
 export const repositoryFile = (path: string) => `${REPOSITORY}/blob/main/${path}`;
 
 export const FOOTER_LINKS = [

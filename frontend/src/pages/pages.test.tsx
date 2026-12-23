@@ -240,3 +240,14 @@ describe("Data", () => {
     expect(rows.reduce((sum, cells) => sum + Number(cells[1]!.replaceAll(",", "")), 0)).toBe(published.dataset.customers);
   });
 });
+
+describe("Method", () => {
+  it("links the plan and the exact code of the test run", async () => {
+    const page = await open("/method");
+    const links = [...page.querySelectorAll("a")].map((a) => a.getAttribute("href")!);
+    expect(links.some((href) => href.endsWith("docs/PHASE4_PLAN.md"))).toBe(true);
+    expect(links.some((href) => href.endsWith(`/commit/${published.evaluation.code_commit}`))).toBe(true);
+    expect(page.querySelectorAll(".pipeline li")).toHaveLength(6);
+    expect(page.textContent).toContain(`${metrics.customers.toLocaleString("en-US")} test`);
+  });
+});

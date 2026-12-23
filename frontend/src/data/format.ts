@@ -12,5 +12,7 @@ export const range = ([low, high]: readonly [number, number], format: (value: nu
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
   "November", "December"];
+/** "2026-01-31" becomes "31 January 2026". */
+export const day = (date: string) => `${Number(date.slice(8, 10))} ${month(date)}`;
 /** "2017-03-01" becomes "March 2017", without time zones moving the date. */
 export const month = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
