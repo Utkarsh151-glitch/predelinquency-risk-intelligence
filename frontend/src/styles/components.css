@@ -365,6 +365,10 @@ tbody th {
     padding-block: var(--space-2);
     background: var(--surface);
   }
+  /* A control reached with the keyboard stops below the table, not behind it. */
+  .what-if-sliders :is(input, button) {
+    scroll-margin-top: 300px;
+  }
   .what-if-scores th,
   .what-if-scores td {
     padding-block: var(--space-1);
