@@ -1,30 +1,14 @@
-# Pre-Delinquency Risk Frontend
+# Dashboard
 
-React/Vite dashboard for the Pre-Delinquency Risk Intelligence API.
-
-## Local Development
-
-```bash
-npm install
-npm run dev
-```
-
-Set the API URL in `.env.local`:
-
-```text
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-## Production
-
-For Vercel, set:
-
-```text
-VITE_API_BASE_URL=https://your-render-service.onrender.com
-```
-
-Build command:
+React and TypeScript, built with Vite. The public pages read one file, `public/data/site.json`, which is written by
+`python -m ml.amex.site_data` from the repo root. Never edit that file by hand. The design is in
+[docs/UI_DESIGN.md](../docs/UI_DESIGN.md).
 
 ```bash
-npm run build
+npm ci
+npm run dev         # http://localhost:5173
+npm run lint
+npm run typecheck
+npm test
+npm run build       # writes dist/
 ```
