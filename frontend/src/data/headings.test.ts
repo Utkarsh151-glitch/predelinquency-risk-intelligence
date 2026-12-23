@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import published from "../../public/data/site.json";
 import {
   calibrationHeading, calibrationNote, closenessHeading, comparisonHeading, otherRankingMetrics, overviewHeading,
-  overviewReading, rankingHeading, recommendation, verdict,
+  curveTitle, overviewReading, rankingHeading, recommendation, verdict,
 } from "./headings";
 import { parseSite } from "./load";
 import type { Site } from "./schema";
@@ -76,6 +76,17 @@ describe("ranking", () => {
     [0.89, "All three models rank defaulters above non-defaulters"],
     [0.5, "Not every model ranks defaulters better than chance"],
   ])("lowest interval end %d", (low, expected) => expect(rankingHeading(lowest(low))).toBe(expected));
+});
+
+describe("curve titles", () => {
+  it("give the lowest model's result, rounded down", () => {
+    const site = change(({ curves }) => {
+      curves.gru.tpr[curves.false_positive_rate.indexOf(0.05)] = 0.7199;
+      curves.lightgbm.precision[curves.recall.indexOf(0.5)] = 0.85;
+    });
+    expect(curveTitle(site, "roc")).toContain("at least 71% of defaulters");
+    expect(curveTitle(site, "pr")).toContain("at least 85% of those flagged");
+  });
 });
 
 describe("calibration", () => {

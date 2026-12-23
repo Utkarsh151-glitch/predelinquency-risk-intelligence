@@ -85,6 +85,18 @@ export function rankingHeading({ models }: Site): string {
   return "Not every model ranks defaulters better than chance";
 }
 
+/** Titles of the two curves. Each number is the lowest of the three models, rounded down, so it holds for all of them. */
+export function curveTitle({ curves }: Site, curve: "roc" | "pr"): string {
+  const [axis, height, at] =
+    curve === "roc" ? ([curves.false_positive_rate, "tpr", 0.05] as const) : ([curves.recall, "precision", 0.5] as const);
+  const point = axis.findIndex((x) => Math.abs(x - at) < 1e-6);
+  if (point < 0) throw new Error(`The ${curve} curve has no measured point at ${at}`);
+  const lowest = Math.floor(Math.min(...MODEL_IDS.map((id) => curves[id][height][point]!)) * 100 + 1e-9);
+  return curve === "roc"
+    ? `ROC: at 5% false alarms, every model finds at least ${lowest}% of defaulters`
+    : `Precision-recall: with half of all defaulters found, at least ${lowest}% of those flagged really defaulted`;
+}
+
 const LARGEST_ALLOWED_GAP = 0.05;
 type CalibratedModel = keyof Site["calibration"];
 

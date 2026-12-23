@@ -95,10 +95,14 @@ function landmarks(Plot: PlotLibrary, site: Site, curve: Curve) {
       Plot.dot(site.curves[id].top, {
         ...top, symbol: SYMBOLS[id], fill: `var(--${id})`, stroke: "var(--surface)", r: 5,
       })),
-    Plot.text(site.curves.lightgbm.top, {
-      ...top, text: (d: { share: number }) => `riskiest ${d.share * 100}%`, fill: "var(--ink)", ...halo,
-      ...(curve === "roc" ? { textAnchor: "start" as const, dx: 12 } : { textAnchor: "middle" as const, dy: 20 }),
-    }),
+    // On the precision-recall curve the marks are close together, so one label goes below the line and one above.
+    ...site.curves.lightgbm.top.map((mark, i) =>
+      Plot.text([mark], {
+        ...top, text: () => `riskiest ${mark.share * 100}%`, fill: "var(--ink)", ...halo,
+        ...(curve === "roc"
+          ? { textAnchor: "start" as const, dx: 12 }
+          : i === 0 ? { textAnchor: "middle" as const, dy: 20 } : { textAnchor: "start" as const, dx: 6, dy: -14 }),
+      })),
     Plot.text(curvesOverlap(site, curve) ? [note] : [], {
       x: "x", y: "y", text: () => "The three curves overlap\nalmost exactly; zoom in to\nsee the differences",
       textAnchor: note.anchor, lineHeight: 1.35, fill: "var(--ink)", ...halo,
