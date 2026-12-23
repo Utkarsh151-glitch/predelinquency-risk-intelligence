@@ -53,3 +53,8 @@ def test_calibration_table():
 def test_non_finite_scores_are_rejected():
     with pytest.raises(ValueError):
         m.amex_metric([0, 1], [0.5, float("nan")])
+
+
+def test_boolean_labels_are_accepted():
+    y, score = np.array([True, False, True, False]), [0.9, 0.8, 0.7, 0.6]
+    assert m.amex_metric(y, score) == m.amex_metric(y.astype(int), score)

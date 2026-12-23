@@ -11,10 +11,10 @@ CAPTURE_FRACTION = 0.04
 
 
 def _riskiest_first(y, score) -> np.ndarray:
-    y, score = np.asarray(y), np.asarray(score)
+    y, score = np.asarray(y, dtype=np.float64), np.asarray(score, dtype=np.float64)
     if y.shape != score.shape or not np.isfinite(score).all():
         raise ValueError("Labels and scores must have the same shape and scores must be finite")
-    return y[np.argsort(-score, kind="stable")].astype(np.float64)
+    return y[np.argsort(-score, kind="stable")]
 
 
 def _weighted_gini(y_sorted: np.ndarray) -> float:
