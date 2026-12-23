@@ -3,7 +3,6 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { SiteData } from "./data/SiteData";
 import { Layout } from "./layout/Layout";
 import { NotFound } from "./pages/NotFound";
-import { Pending } from "./pages/Pending";
 import { PUBLIC_PAGES } from "./pages/registry";
 
 /** Each page downloads separately, so the Overview doesn't pay for the others. */
@@ -15,6 +14,7 @@ const PAGES: Record<string, ComponentType> = {
   "/drivers": lazy(() => import("./pages/Drivers")),
   "/data": lazy(() => import("./pages/Data")),
   "/method": lazy(() => import("./pages/Method")),
+  "/illustrative": lazy(() => import("./pages/Illustrative")),
 };
 
 // In the public build this condition is false, so the page and its code are left out.
@@ -25,9 +25,9 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route element={<SiteData />}>
-          {PUBLIC_PAGES.map(({ path, title }) => {
-            const Page = PAGES[path];
-            return <Route key={path} path={path} element={Page ? <Page /> : <Pending title={title} />} />;
+          {PUBLIC_PAGES.map(({ path }) => {
+            const Page = PAGES[path]!;
+            return <Route key={path} path={path} element={<Page />} />;
           })}
           {Components && <Route path="/components" element={<Components />} />}
         </Route>

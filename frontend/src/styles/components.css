@@ -254,3 +254,54 @@ tbody th {
 .points strong {
   font-weight: 600;
 }
+
+/* Illustrative customers */
+.illustrative-label {
+  max-width: none;
+  margin-bottom: var(--space-5);
+  padding: var(--space-3);
+  border-left: 4px solid var(--ink);
+  background: var(--panel);
+  font: var(--small);
+}
+.results {
+  display: grid;
+  gap: var(--space-3);
+}
+.results > * {
+  min-width: 0;
+}
+.results .table-frame {
+  max-height: none;
+}
+.results caption {
+  max-width: 90ch;
+}
+@media (max-width: 640px) {
+  .stacked thead {
+    display: none;
+  }
+  .stacked tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .stacked th,
+  .stacked td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .stacked th {
+    grid-column: 1 / -1;
+  }
+  .stacked td::before {
+    content: attr(data-header);
+    display: block;
+    color: var(--muted);
+    font: var(--small);
+  }
+}

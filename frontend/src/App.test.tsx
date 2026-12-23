@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import published from "../public/data/site.json";
 import { AppRoutes } from "./App";
 import { PUBLIC_PAGES } from "./pages/registry";
+import { publicFiles } from "./test-files";
 
 const respond = (data: unknown) => vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
 const open = (path: string) =>
@@ -14,7 +15,7 @@ const open = (path: string) =>
   );
 
 beforeEach(() => {
-  respond(published);
+  vi.stubGlobal("fetch", publicFiles);
   vi.stubGlobal("scrollTo", vi.fn());
 });
 afterEach(() => {
