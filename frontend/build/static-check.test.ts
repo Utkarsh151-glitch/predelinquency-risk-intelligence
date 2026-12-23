@@ -34,6 +34,13 @@ it.each([
   expect(problems()).toHaveLength(1);
 });
 
+it("ignores the package's README, which links to the public repository", () => {
+  const link = "https://github.com/Utkarsh151-glitch/predelinquency-risk-intelligence";
+  write("package/README.md", `See ${link} for the code.`);
+  write("dist/assets/index-abc.js", `const repository = "${link}"`);
+  expect(problems()).toEqual([]);
+});
+
 it("recognizes part of the scoring package under another name", () => {
   const secret = Uint8Array.from({ length: 4000 }, (_, i) => (i * i * 31 + (i >> 3)) % 251);
   write("package/statements.f32", secret);

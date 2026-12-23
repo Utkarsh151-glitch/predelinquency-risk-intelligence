@@ -27,10 +27,10 @@ const PRIVATE: [what: string, pattern: RegExp][] = [
 const PIECE = 48; // bytes: long enough that a match can't be chance
 const PIECES = 200; // spread over each private file
 
-/** Short pieces of every file in the scoring package, to look for in the public files. */
+/** Short pieces of every file in the scoring package, to look for in the public files. Its README holds public links. */
 function fingerprints(folder: string): { file: string; piece: Buffer }[] {
   return readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+    .filter((entry) => entry.isFile() && !entry.name.startsWith(".") && !entry.name.endsWith(".md"))
     .flatMap((entry) => {
       const bytes = readFileSync(join(entry.parentPath, entry.name));
       const step = Math.max(PIECE, Math.floor(bytes.length / PIECES));
