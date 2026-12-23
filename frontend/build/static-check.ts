@@ -21,7 +21,7 @@ const PRIVATE: [what: string, pattern: RegExp][] = [
   ["LightGBM trees", /tree_sizes|split_feature|leaf_value=/],
   ["an ONNX model", /onnx/i],
   ["the settings of the scoring package", /"(prep|group_names|feature_infos)"\s*:/],
-  ["a page that runs only locally", /Real customers from your own copy of the data/],
+  ["a page that runs only locally", /Real customers from your own copy of the data|local-api/],
 ];
 
 const PIECE = 48; // bytes: long enough that a match can't be chance

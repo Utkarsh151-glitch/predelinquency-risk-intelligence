@@ -72,6 +72,7 @@ export function pageAt(path: string): PageInfo {
 
 /** The page at an address, or undefined if there is none. */
 export function pageFor(path: string): PageInfo | undefined {
+  if (import.meta.env.DEV && path.startsWith("/local/")) return { path, nav: "", title: "Local customers", description: "" };
   const customer = /^\/illustrative\/(ILL-\d{4})$/.exec(path)?.[1];
   if (customer) return { ...ILLUSTRATIVE_PAGE, path, title: `Illustrative customer ${customer}` };
   return PUBLIC_PAGES.find((page) => page.path === path);

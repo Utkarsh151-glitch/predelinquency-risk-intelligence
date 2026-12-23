@@ -20,5 +20,7 @@ const localScoring: Plugin = {
 
 export default defineConfig({
   plugins: [react(), localScoring],
+  // The local pages reach the Python API through this server, so the browser stays on one address.
+  server: { proxy: { "/local-api": { target: "http://127.0.0.1:8000", rewrite: (path) => path.replace(/^\/local-api/, "") } } },
   test: { environment: "jsdom", setupFiles: "./src/test-setup.ts" },
 });

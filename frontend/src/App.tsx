@@ -19,8 +19,10 @@ const PAGES: Record<string, ComponentType> = {
   "/illustrative": lazy(() => import("./pages/Illustrative")),
 };
 
-// In the public build this condition is false, so the page and its code are left out.
+// In the public build this condition is false, so these pages and their code are left out.
 const Components = import.meta.env.DEV ? lazy(() => import("./pages/Components")) : null;
+const LocalCustomers = import.meta.env.DEV ? lazy(() => import("./local/Customers")) : null;
+const LocalCustomer = import.meta.env.DEV ? lazy(() => import("./local/Customer")) : null;
 
 export function AppRoutes() {
   return (
@@ -33,6 +35,8 @@ export function AppRoutes() {
           })}
           <Route path="/illustrative/:id" element={<IllustrativeCustomer />} />
           {Components && <Route path="/components" element={<Components />} />}
+          {LocalCustomers && <Route path="/local/customers" element={<LocalCustomers />} />}
+          {LocalCustomer && <Route path="/local/customers/:id" element={<LocalCustomer />} />}
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
