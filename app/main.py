@@ -7,16 +7,12 @@ _PROJECT_ROOT = str(Path(__file__).resolve().parents[1])
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from datetime import datetime
-import random
-
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.aws_clients import save_behavior_profile, save_risk_record, send_alert
 from app.config import ALLOWED_ORIGINS
 from app.model_metrics_engine import get_model_metrics
-from app.models import CustomerInput, CustomerRawInput
+from app.models import CustomerRawInput
 from app.predict_engine import predict_from_raw_input
 from app.production_inference_engine import (
     get_alerts as get_alerts_inference,
@@ -25,7 +21,6 @@ from app.production_inference_engine import (
     get_customers_sample as get_customers_sample_inference,
     get_portfolio_summary as get_portfolio_summary_inference,
 )
-from app.risk_engine import calculate_risk
 
 
 app = FastAPI(title="Pre-Delinquency Risk Intelligence API")
@@ -42,26 +37,6 @@ app.add_middleware(
 @app.get("/")
 def root():
     return {"message": "Pre-Delinquency Risk Engine is running"}
-
-
-@app.post("/analyze")
-def analyze_customer(customer: CustomerInput):
-    input_data = customer.model_dump()
-    result = calculate_risk(input_data)
-
-    response = {
-        "customer_id": customer.customer_id,
-        **result,
-        "timestamp": str(datetime.utcnow()),
-    }
-
-    save_risk_record(response)
-    save_behavior_profile(customer.customer_id, input_data)
-
-    if result["risk_level"] == "HIGH":
-        send_alert(customer.customer_id, result["risk_score"])
-
-    return response
 
 
 @app.post("/predict")
@@ -115,48 +90,6 @@ def get_customers(
 @app.get("/alerts")
 def get_alerts():
     return get_alerts_inference(limit=100)
-
-
-@app.get("/aggregator/{customer_id}")
-def get_aggregator(customer_id: str):
-    seed = sum(ord(char) for char in customer_id)
-    random.seed(seed)
-
-    linked_banks = random.randint(1, 4)
-    monthly_inflow = random.randint(40000, 200000)
-    emi_commitments = random.randint(0, 6)
-    auto_debit_failures = random.randint(0, 3)
-
-    salary_stability = "Stable" if auto_debit_failures == 0 else "Declining"
-    liquidity_ratio = monthly_inflow - (emi_commitments * 15000)
-
-    if liquidity_ratio < 20000:
-        liquidity_index = "High"
-    elif liquidity_ratio < 50000:
-        liquidity_index = "Medium"
-    else:
-        liquidity_index = "Low"
-
-    savings_trend = random.choice(["Positive", "Flat", "Negative"])
-    spend_volatility = random.choice(["Low", "Medium", "High"])
-
-    composite_risk = random.uniform(0.1, 0.9)
-    if liquidity_index == "High":
-        composite_risk += 0.1
-    if salary_stability == "Declining":
-        composite_risk += 0.05
-
-    return {
-        "linked_banks": linked_banks,
-        "monthly_inflow": monthly_inflow,
-        "emi_commitments": emi_commitments,
-        "auto_debit_failures": auto_debit_failures,
-        "salary_stability": salary_stability,
-        "liquidity_index": liquidity_index,
-        "savings_trend": savings_trend,
-        "spend_volatility": spend_volatility,
-        "composite_risk_score": round(min(composite_risk, 1.0), 2),
-    }
 
 
 @app.get("/customers/{customer_id}/explain")
