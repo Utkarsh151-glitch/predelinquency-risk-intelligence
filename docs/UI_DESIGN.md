@@ -53,8 +53,8 @@ model comparison chart. The build draws it from the JSON file, so it can't diffe
 
 ### Type
 
-- **IBM Plex Sans** for text and **IBM Plex Mono** for numbers in tables, inputs and IDs. They are drawn as a pair, stay
-  readable at small sizes and have a character of their own.
+- **IBM Plex Sans** for text and **IBM Plex Mono** for numbers in tables, charts, inputs and IDs. Numbers inside a sentence
+  stay in Sans. The two are drawn as a pair, stay readable at small sizes and have a character of their own.
 - Two weights of each, served from our own site. No request goes to a font service. Total: about 76 KB.
 - `font-variant-numeric: tabular-nums` wherever numbers line up.
 
@@ -72,7 +72,7 @@ model comparison chart. The build draws it from the JSON file, so it can't diffe
 - One reading column of up to 68 characters. Charts and tables may use up to 1,040 px.
 - Text aligns left. Space and rules separate sections, not boxes. No shadows, and corners of 2 px on controls only.
 - Spacing steps: 4, 8, 16, 24, 40, 64 px. Page margin: 40 px, or 16 px on phones.
-- The menu is a row at the top. Below 900 px it becomes a "Contents" button that opens the full list.
+- The menu is a row at the top. Below 1,080 px, where the row no longer fits, it becomes a "Contents" button that opens the full list.
 
 ### Colour
 
