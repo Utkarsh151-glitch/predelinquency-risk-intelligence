@@ -43,6 +43,9 @@ h3 {
 p {
   max-width: var(--column);
 }
+strong {
+  font-weight: 600;
+}
 
 a {
   color: var(--accent);

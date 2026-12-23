@@ -5,7 +5,7 @@ import { IntervalTable } from "../components/IntervalTable";
 import { MetricWithInterval } from "../components/MetricWithInterval";
 import { PageLinks } from "../components/PageLinks";
 import { Section } from "../components/Section";
-import { decimal, integer, month, percent } from "../data/format";
+import { decimal, integer, month, percent, range } from "../data/format";
 import { overviewHeading, overviewReading } from "../data/headings";
 import { useSite } from "../data/SiteData";
 import { pageAt, REPORT_PAGES } from "./registry";
@@ -14,6 +14,7 @@ export default function Overview() {
   const site = useSite();
   const { evaluation, dataset, thresholds } = site;
   const rows = (["ensemble", "lightgbm", "gru"] as const).map((model) => ({ model, estimate: site.models[model].amex_metric }));
+  const { precision_top_10pct: precision, recall_top_10pct: recall } = site.models.ensemble;
   const longest = Math.max(...dataset.statements_per_customer.map((bucket) => bucket.statements));
 
   return (
@@ -32,6 +33,16 @@ export default function Overview() {
         <p>
           This is the metric of the Kaggle competition the data comes from. It averages how well the model ranks all
           customers and how many defaulters it puts in the riskiest 4%. A perfect ranking scores 1.
+        </p>
+        <p id="in-practice">
+          In practice: if a bank reviewed the riskiest 10% of these customers, as ranked by the ensemble,{" "}
+          <strong>{percent(precision.value)} of them would really default</strong>, and they would include{" "}
+          <strong>{percent(recall.value)} of all defaulters</strong>.
+        </p>
+        <p className="note">
+          95% intervals: {range(precision.interval, percent)} and {range(recall.interval, percent)}. Both rates are relative to
+          this subsampled dataset. A real portfolio has many more customers who pay, so fewer of the reviewed customers would
+          default.
         </p>
       </div>
 
