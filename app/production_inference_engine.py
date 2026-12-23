@@ -3,21 +3,12 @@ from typing import Dict, List, Optional
 from datetime import datetime
 from pymongo import MongoClient
 
-import joblib
 import numpy as np
-from pathlib import Path
 
 from app.config import MONGODB_URI, MONGODB_DB_NAME
-
-ROOT_DIR = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT_DIR / "ml" / "risk_model.pkl"
+from app.predict_engine import MODEL
 
 DEFAULT_SAMPLE_MODE = os.getenv("CUSTOMER_SAMPLE_MODE", "top_risk").strip().lower()
-
-def _load_model():
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(f"Trained model not found at: {MODEL_PATH}")
-    return joblib.load(MODEL_PATH)
 
 def _feature_importance_map(model, feature_names: List[str]) -> Dict[str, float]:
     if hasattr(model, "feature_importances_"):
@@ -37,7 +28,7 @@ def _feature_importance_map(model, feature_names: List[str]) -> Dict[str, float]
 
 class ProductionInferenceEngine:
     def __init__(self) -> None:
-        self.model = _load_model()
+        self.model = MODEL
         if hasattr(self.model, "feature_names_in_"):
             self.model_features = [str(x) for x in self.model.feature_names_in_]
         else:
