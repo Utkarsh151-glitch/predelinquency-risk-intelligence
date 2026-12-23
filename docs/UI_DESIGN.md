@@ -37,6 +37,18 @@ separate section of the menu, because they are a demonstration and not a result.
 **Local pages** are left out of the public build when it is made, not just hidden. In a local build they appear in the menu
 once the app has found the API on this computer.
 
+**Every page ends with the same footer:** "Built by Utkarsh Vaibhav", with links to GitHub, LinkedIn, the repository, the
+model card and the data rules.
+
+**Two pages have no menu entry:** a 404 page for unknown addresses, and an error page for an invalid data file. The error
+page says what is wrong and shows no results.
+
+### Link previews
+
+Each public page has its own title, description, and Open Graph and Twitter card tags, written into its HTML file when the
+site is built, because most preview tools don't run JavaScript. They share one image, 1200 × 630 px: the Overview's
+model comparison chart. The build draws it from the JSON file, so it can't differ from the page.
+
 ## 3. Look
 
 ### Type
@@ -114,9 +126,17 @@ Every chart has the same frame:
 - Tooltips repeat numbers from the table and never hold anything else.
 - On phones, charts are redrawn for the width, not shrunk. Wide tables scroll inside their own frame.
 
-**Headings can't contradict the data.** A heading such as "The ensemble ties with LightGBM" is chosen by a rule: a tie if
-the interval contains zero, otherwise better or worse. Numbers in sentences come from the JSON file. A test checks every
-rule.
+**Headings can't contradict the data.** Numbers in sentences come from the JSON file, and a rule picks each heading that
+states a result. The rules were written before the calibration bins were counted, and a test checks each one.
+
+| Heading | Rule |
+| --- | --- |
+| Model comparison | "Ties" if the interval of the difference contains zero, otherwise "better" or "worse" |
+| Performance | "All three models rank defaulters well above non-defaulters" if the lower end of every ROC-AUC interval is at least 0.90. "Above" without "well" if every lower end is over 0.50. Otherwise "Not every model ranks defaulters better than chance" |
+| Calibration | "Predicted risk matches what happened" if every observed 95% interval contains the predicted value and no gap is over 5 points. If only the gaps pass, the heading gives the largest gap and says how many bins miss. If a gap is over 5 points, it says predicted risk does not match what happened |
+
+With 20 bins, about one interval would miss by chance even if the calibration were perfect. The page says this next to the
+heading.
 
 ## 5. Public pages
 
@@ -181,7 +201,8 @@ Order: the main comparison, then all differences, then all metrics, then the tab
  All numbers   [table: 11 metrics × 3 models, with intervals]
  Not applicable: the ensemble has no uncalibrated Brier score, and the GRU alone was not calibrated.
 
- Which one to use? LightGBM: one model, runs on a CPU, and explains each score.
+ Which one to use? LightGBM: a single model that ties the ensemble on the main metric and explains each
+ score exactly.
 ```
 
 ### Performance
@@ -189,7 +210,7 @@ Order: the main comparison, then all differences, then all metrics, then the tab
 Order: overall ranking, then the choice of a cut-off.
 
 ```
- All three models find most defaulters early
+ All three models rank defaulters well above non-defaulters
  ┌ ROC curve ───────────────────────┐   ┌ Precision-recall curve ──────────┐
  │        LightGBM 0.963            │   │ ────────────╮                    │
  │        GRU 0.962                 │   │   ○ top 4%   ╲  ○ top 10%        │
@@ -322,14 +343,15 @@ IDs start with `ILL-`, so a screenshot can't be mistaken for a real customer. On
 
  Why this score                          What if the statements were different?
  Reasons explain the LightGBM score      Apply to  (•) latest statement  ( ) all 13 months
-   Payment      ████████ ↑ raises         P_2   ├────●┊───────┤   0.41   (was 0.46)
-   Delinquency  █████ ↑ raises            D_39  ├──●┊─────────┤   0.12
-   Balance      ███ ↓ lowers              B_4   ├─────●───────┤   0.33
+   Payment      ████████ ↑ raises         Payment · P_2       ├────●┊───────┤   0.41   (was 0.46)
+   Delinquency  █████ ↑ raises            Delinquency · D_39  ├──●┊─────────┤   0.12
+   Balance      ███ ↓ lowers              Balance · B_4       ├─────●───────┤   0.33
                                           … 8 sliders         [ Reset ]
                                                     Before     After
                                           LightGBM ●  0.83 → 0.71  HIGH
                                           GRU ■       0.78 → 0.69  HIGH → MEDIUM
                                           Ensemble ◆  0.82 → 0.70  HIGH
+ Feature names are anonymized by American Express; only the group is known.
  Sliders stay inside the range seen in real data, because the models' scores are only meaningful there.
 
  Statement history   one chart per feature group, up to three features each
@@ -377,7 +399,9 @@ Screenshots for the README use made-up customers.
 | Schema check | 6 KB |
 | **Left for our own code, of 250 KB** | **52 KB** |
 
-The budget is tight but workable. The seven pages load separately, so Overview doesn't pay for the others.
+The seven pages load separately, so Overview doesn't pay for the others. Its interval chart is plain SVG, because the link
+preview needs the same drawing without a browser. If our own code goes over 52 KB, Observable Plot is loaded only by the
+pages that use it, and no feature is cut.
 
 ### Live scoring
 
