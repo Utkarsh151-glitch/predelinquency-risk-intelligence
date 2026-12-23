@@ -1,10 +1,15 @@
-"""Explain the LightGBM model with SHAP values on a fixed random sample of validation customers.
+"""Explain the LightGBM model with SHAP values on a fixed random sample of customers.
 
-Run from the repo root:  python -m ml.amex.explain_lgbm
+Run from the repo root:
+  python -m ml.amex.explain_lgbm                 (validation customers, writes shap_report.json)
+  python -m ml.amex.explain_lgbm --split test    (test customers, for publishing; writes shap_report_test.json)
+
+This only describes the finished model. Nothing in the model, the thresholds or the blend may be changed because of it.
 
 Uses LightGBM's own TreeSHAP (pred_contrib), the exact algorithm behind shap.TreeExplainer. Values are in log-odds.
 A customer's contributions are added up by feature group, which gives reasons such as "Delinquency features ↑".
 """
+import argparse
 import json
 from pathlib import Path
 
@@ -61,10 +66,10 @@ def reasons(values: np.ndarray, names: list[str], top: int = 3) -> list[list[str
             for i, row in enumerate(order)]
 
 
-def main(model_dir: Path = MODEL_DIR) -> None:
+def explain(split: str, model_dir: Path = MODEL_DIR) -> dict:
     require_free_memory()
     booster = lgb.Booster(model_file=model_dir / "model.txt")
-    X, _, _, names, _ = ft.load_matrix("val")
+    X, _, _, names, _ = ft.load_matrix(split)
     rows = np.sort(np.random.default_rng(SEED).choice(len(X), SAMPLE, replace=False))
     sample = np.asarray(X[rows])
     values, base = shap_values(booster, sample)
@@ -73,12 +78,20 @@ def main(model_dir: Path = MODEL_DIR) -> None:
         raise ValueError(f"SHAP values do not add up to the model score (largest gap {gap:.4f})")
 
     report = {
-        "split": "val", "customers": SAMPLE, "seed": SEED, "unit": "mean absolute SHAP value, log-odds",
+        "split": split, "customers": SAMPLE, "seed": SEED, "unit": "mean absolute SHAP value, log-odds",
         "groups": global_importance(values, [group_name(n) for n in names]),
         "statement_features": global_importance(values, [statement_feature(n) for n in names]),
         "model_features": global_importance(values, names),
     }
-    (model_dir / "shap_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    name = "shap_report.json" if split == "val" else f"shap_report_{split}.json"
+    (model_dir / name).write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--split", choices=["val", "test"], default="val")
+    report = explain(parser.parse_args().split)
     for level, count in (("groups", 6), ("statement_features", 20), ("model_features", 20)):
         print(f"\n{level}")
         for row in report[level][:count]:
