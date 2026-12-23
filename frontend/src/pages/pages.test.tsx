@@ -203,3 +203,21 @@ describe("Calibration", () => {
     expect((await open("/calibration")).textContent).toContain("relative to this subsampled dataset");
   });
 });
+
+describe("What drives risk", () => {
+  it("lists every group and feature, and says what SHAP doesn't show", async () => {
+    const page = await open("/drivers");
+    openTables();
+    const { groups } = published.drivers;
+    const shownGroups = rowsOf(screen.getByRole("table", { name: /by feature group/ }));
+    groups.forEach((group, i) => {
+      expect(shownGroups[i]![0]).toBe(group.name);
+      expectShown(shownGroups[i]![1]!, group.mean_abs_shap);
+    });
+    const features = new Map(rowsOf(screen.getByRole("table", { name: /most important features/ })).map(([name, value]) => [name, value!]));
+    const measured = groups.flatMap((group) => group.top.map((feature) => ({ ...feature, name: `${group.name} · ${feature.name}` })));
+    expect(features.size).toBe(measured.length);
+    measured.forEach(({ name, mean_abs_shap }) => expectShown(features.get(name)!, mean_abs_shap));
+    expect(page.textContent).toContain("not what causes a default");
+  });
+});

@@ -12,6 +12,7 @@ const PAGES: Record<string, ComponentType> = {
   "/models": lazy(() => import("./pages/ModelComparison")),
   "/performance": lazy(() => import("./pages/Performance")),
   "/calibration": lazy(() => import("./pages/Calibration")),
+  "/drivers": lazy(() => import("./pages/Drivers")),
 };
 
 // In the public build this condition is false, so the page and its code are left out.
