@@ -31,6 +31,7 @@ function PlotFigure({ label, height, draw, width }: Props & { width: number }) {
       (Plot) => {
         if (!current) return;
         const chart = Plot.plot({ width, height, style: "font-size: 14px; overflow: visible", ...draw(Plot, width) });
+        chart.setAttribute("aria-hidden", "true"); // the box around it has the full description
         box.current?.replaceChildren(chart);
       },
       () => current && setFailed(true),
