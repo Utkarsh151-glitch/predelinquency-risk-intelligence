@@ -136,6 +136,11 @@ states a result. The rules were written before the calibration bins were counted
 | Performance | "All three models rank defaulters well above non-defaulters" if the lower end of every ROC-AUC interval is at least 0.90. "Above" without "well" if every lower end is over 0.50. Otherwise "Not every model ranks defaulters better than chance" |
 | ROC and precision-recall titles | The lowest of the three models at 5% false alarms, and with half of the defaulters found, rounded down |
 | Calibration | One verdict per model. "Matches what happened" if every observed 95% interval contains the predicted value and no gap is over 5 percentage points. If only the gaps pass, the heading says how many bins miss. If a gap is over 5 percentage points, it gives the largest gap |
+| Feature groups | Names the fewest groups that together carry at least 75% of the total |
+| Top feature | How many times larger it is than the next: "almost" up to 0.35 below a whole number, otherwise "more than". Below 1.65 times, no feature "stands out" |
+| Statements per customer | "Most" above 50%. "Default more often" only if the interval of every shorter history is above the interval of the longest |
+| Missing values | The group with the highest average |
+| Class balance | One in so many, from the default rate |
 
 With 20 bins, about one interval would miss by chance even if the calibration were perfect. The page says this next to the
 heading.
@@ -264,8 +269,9 @@ Order: overall ranking, then the choice of a cut-off.
  Relative to this subsampled dataset, not real default rates.
 ```
 
-The saved table uses ten groups of equal size, so its histogram would be flat. The generator will count the saved test
-predictions again in ten bins of equal width, each with a 95% interval for the observed rate.
+The evaluation's own table uses ten groups of equal size, so its histogram would be flat. The generator counts the saved
+test predictions again in ten bins of equal width, each with a 95% interval for the observed rate. The marks are small and
+the intervals have end caps, because most intervals are narrower than a normal mark.
 
 ### What drives risk
 
@@ -293,7 +299,7 @@ is close to zero and appears only in the data table.
 ### Data
 
 ```
- Most customers have a full year of statements, and shorter histories default more often
+ Most customers have all 13 statements, and those with fewer default more often
  ┌ Customers, by number of statements (bars from zero) ──────────────────────┐
  │ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▂ █ 84%                                             │
  ├ Default rate in the same buckets, dots with 95% intervals ────────────────┤
@@ -303,7 +309,7 @@ is close to zero and appears only in the data table.
  Delinquency features have the most gaps
    Average missing: Delinquency 23.4%, Balance 8.7%, Risk 6.6%, Spend 5.5%, Payment 2.1%   [bars]
 
- One in four customers defaults here only because most of the others were removed
+ About one in four customers defaults here, but only because most of the others were removed
    In the dataset           ████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25.9%
    With the 20x weight      █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   1.7%
 ```
@@ -314,7 +320,7 @@ depends only on how the axes were scaled.
 ### Method
 
 ```
- Every choice was fixed before the test data was used
+ Every modelling choice was fixed before the test data was used
    Download → Convert and check → Split by customer ─┬→ LightGBM ─┬→ Blend and calibrate → One test run
                                  train 321,239       └→ GRU ──────┘   on validation         test 68,837
                                  validation 68,837
