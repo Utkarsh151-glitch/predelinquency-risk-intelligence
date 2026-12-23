@@ -256,7 +256,7 @@ tbody th {
 }
 
 /* Illustrative customers */
-.illustrative-label {
+.customer-label {
   max-width: none;
   margin-bottom: var(--space-5);
   padding: var(--space-3);
@@ -376,4 +376,12 @@ tbody th {
     flex-direction: column;
     align-items: start;
   }
+}
+
+/* The IDs in the competition data have 64 characters */
+.customer-id {
+  max-width: none;
+  font-size: 21px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
 }

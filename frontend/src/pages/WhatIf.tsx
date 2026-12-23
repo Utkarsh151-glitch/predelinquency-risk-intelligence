@@ -1,14 +1,11 @@
 import { useMemo } from "react";
-import { drawReasons } from "../charts/customer";
-import { PlotChart } from "../charts/PlotChart";
 import { Announcement } from "../components/Announcement";
-import { ChartFrame } from "../components/ChartFrame";
 import { Choice } from "../components/Choice";
-import { DataTable } from "../components/DataTable";
 import { ModelMarker } from "../components/ModelMarker";
+import { ReasonsChart } from "../components/ReasonsChart";
 import { RiskBadge } from "../components/RiskBadge";
 import { SliderField } from "../components/SliderField";
-import { decimal, percent, signed } from "../data/format";
+import { decimal, percent } from "../data/format";
 import { indexOfId, MONTHS, type IllustrativeDetail, type IllustrativeList } from "../data/illustrative";
 import { MODEL_NAMES } from "../data/models";
 import { MODEL_IDS, type ModelId } from "../data/schema";
@@ -39,7 +36,6 @@ export function WhatIf({ list, customer, original }: { list: IllustrativeList; c
     [list, scored, original],
   );
   const changed = scored !== original;
-  const draw = useMemo(() => drawReasons(reasons, changed), [reasons, changed]);
 
   return (
     <div className="what-if">
@@ -99,24 +95,7 @@ export function WhatIf({ list, customer, original }: { list: IllustrativeList; c
       </div>
 
       <div className={updating ? "what-if-reasons updating" : "what-if-reasons"}>
-        <ChartFrame
-          title="Reasons explain the LightGBM score"
-          subtitle={`SHAP values in log-odds: how far each feature group moved the score${changed ? ". Thin lines mark the original customer." : "."}`}
-          source="the LightGBM model, before calibration."
-          table={
-            <DataTable
-              caption="Reasons by feature group, in log-odds"
-              rows={reasons}
-              columns={[
-                { header: "Group", cell: (row) => row.name },
-                { header: "Before", numeric: true, cell: (row) => signed(row.original, 3) },
-                { header: "After", numeric: true, cell: (row) => signed(row.value, 3) },
-              ]}
-            />
-          }
-        >
-          <PlotChart height={280} draw={draw} label={`Reasons: ${reasons.map((row) => `${row.name} ${signed(row.value, 2)}`).join(", ")}.`} />
-        </ChartFrame>
+        <ReasonsChart reasons={reasons} changed={changed} />
       </div>
       <Announcement
         text={updating || !moved ? "" : `New scores: ${MODEL_IDS.map((model) => `${MODEL_NAMES[model]} ${percent(scored.scores[model].probability)}, ${scored.scores[model].band}`).join("; ")}.`}

@@ -17,7 +17,7 @@ export interface HistoryGroup {
   lines: HistoryLine[];
 }
 
-export function historyGroups({ groups, features }: IllustrativeList, { history }: IllustrativeDetail): HistoryGroup[] {
+export function historyGroups({ groups, features }: Pick<IllustrativeList, "groups" | "features">, { history }: Pick<IllustrativeDetail, "history">): HistoryGroup[] {
   const lines = features.map(({ name, group, limits: [low, high] }, i) => {
     const row = history[i]!;
     const points = row.map((value, j) => ({
