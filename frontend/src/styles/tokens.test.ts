@@ -35,4 +35,12 @@ describe.each(Object.entries(themes))("%s theme", (_, theme) => {
     expect(steps[0]!).toBeLessThan(steps[1]!);
     expect(steps[1]!).toBeLessThan(steps[2]!);
   });
+  it("gives high risk the strongest colour, not the palest", () => {
+    const strength = (band: string) => {
+      const channels = [1, 3, 5].map((i) => parseInt(colour(`risk-${band}`).slice(i, i + 2), 16));
+      return Math.max(...channels) - Math.min(...channels);
+    };
+    expect(strength("high")).toBeGreaterThan(strength("medium"));
+    expect(strength("medium")).toBeGreaterThan(strength("low"));
+  });
 });

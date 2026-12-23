@@ -14,7 +14,7 @@
   --gru: #cf5a12;
   --ensemble: #008a72;
 
-  /* Risk bands: steps of one hue that keep their order in greyscale. */
+  /* Risk bands: steps of one hue that keep their order in greyscale. High has the strongest colour. */
   --risk-low: #e6d6e2;
   --risk-low-text: #1a1c1e;
   --risk-medium: #b07aa3;
@@ -31,17 +31,17 @@
   --muted: #a6adb4;
   --axis: #7d848b;
   --rule: #363b40;
-  --accent: #c9cf5a;
+  --accent: #b4ba52;
 
   --lightgbm: #338ced;
   --gru: #e76624;
   --ensemble: #00a888;
 
-  --risk-low: #4a3546;
+  --risk-low: #43303f;
   --risk-low-text: #eceef0;
-  --risk-medium: #b787ac;
-  --risk-medium-text: #17191b;
-  --risk-high: #f3d9ec;
+  --risk-medium: #8a4a7b;
+  --risk-medium-text: #eceef0;
+  --risk-high: #e45fbd;
   --risk-high-text: #17191b;
 }
 
