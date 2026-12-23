@@ -46,3 +46,6 @@ data/splits/
 
 # Trained model binaries
 models/
+
+# Vercel builds: hold the private models
+.vercel/
