@@ -1,0 +1,15 @@
+.button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--axis);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:hover {
+  border-color: var(--ink);
+  background: var(--panel);
+}

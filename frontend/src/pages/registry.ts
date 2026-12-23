@@ -1,0 +1,63 @@
+/** Every public page, in menu order. The build also reads this list to write each page's link preview tags. */
+export interface PageInfo {
+  path: string;
+  nav: string;
+  title: string;
+  description: string;
+}
+
+/** Read in order as one report. Each page ends with a link to the next. */
+export const REPORT_PAGES: PageInfo[] = [
+  {
+    path: "/",
+    nav: "Overview",
+    title: "Which credit card customers will stop paying?",
+    description: "LightGBM, a GRU and their blend, compared on held-out customers from the American Express default dataset.",
+  },
+  {
+    path: "/models",
+    nav: "Models",
+    title: "Model comparison",
+    description: "How the three models differ on every metric, with 95% intervals and paired comparisons.",
+  },
+  {
+    path: "/performance",
+    nav: "Performance",
+    title: "Performance",
+    description: "Measured ROC and precision-recall curves, and what each cut-off would find and miss.",
+  },
+  {
+    path: "/calibration",
+    nav: "Calibration",
+    title: "Calibration",
+    description: "Whether predicted risk matches what happened to held-out customers.",
+  },
+  {
+    path: "/drivers",
+    nav: "Drivers",
+    title: "What drives risk",
+    description: "Which groups of statement features carry the most weight in the LightGBM model.",
+  },
+  {
+    path: "/data",
+    nav: "Data",
+    title: "The data",
+    description: "What the American Express default dataset contains, what is missing and how it was sampled.",
+  },
+  {
+    path: "/method",
+    nav: "Method",
+    title: "Method",
+    description: "How the models were trained and tested, which choices were fixed in advance, and the limits.",
+  },
+];
+
+/** A demonstration and not a result, so it stands apart in the menu. */
+export const ILLUSTRATIVE_PAGE: PageInfo = {
+  path: "/illustrative",
+  nav: "Illustrative customers",
+  title: "Illustrative customers",
+  description: "Generated customers, not real people, scored by the models trained on real data.",
+};
+
+export const PUBLIC_PAGES = [...REPORT_PAGES, ILLUSTRATIVE_PAGE];
