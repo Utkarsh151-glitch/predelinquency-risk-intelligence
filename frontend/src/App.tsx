@@ -1,10 +1,15 @@
-import { lazy } from "react";
+import { lazy, type ComponentType } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { SiteData } from "./data/SiteData";
 import { Layout } from "./layout/Layout";
 import { NotFound } from "./pages/NotFound";
 import { Pending } from "./pages/Pending";
 import { PUBLIC_PAGES } from "./pages/registry";
+
+/** Each page downloads separately, so the Overview doesn't pay for the others. */
+const PAGES: Record<string, ComponentType> = {
+  "/": lazy(() => import("./pages/Overview")),
+};
 
 // In the public build this condition is false, so the page and its code are left out.
 const Components = import.meta.env.DEV ? lazy(() => import("./pages/Components")) : null;
@@ -14,9 +19,10 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route element={<SiteData />}>
-          {PUBLIC_PAGES.map(({ path, title }) => (
-            <Route key={path} path={path} element={<Pending title={title} />} />
-          ))}
+          {PUBLIC_PAGES.map(({ path, title }) => {
+            const Page = PAGES[path];
+            return <Route key={path} path={path} element={Page ? <Page /> : <Pending title={title} />} />;
+          })}
           {Components && <Route path="/components" element={<Components />} />}
         </Route>
         <Route path="*" element={<NotFound />} />

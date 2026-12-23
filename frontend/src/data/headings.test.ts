@@ -53,8 +53,8 @@ describe("the other statements on the comparison page", () => {
     expect(verdict([-0.1, 0.1], true)).toBe("tie");
   });
   it("reads the Overview chart by the paired test, not by overlap", () => {
-    expect(overviewReading(intervals(TIE, WORSE))).toContain("it shows a tie between the ensemble and LightGBM");
-    expect(overviewReading(intervals(BETTER, WORSE))).toMatch(/overlap\. .* it shows that the ensemble is better/);
+    expect(overviewReading(intervals(TIE, WORSE))).toContain("it shows a tie.");
+    expect(overviewReading(intervals(BETTER, WORSE))).toMatch(/overlap\. .* it shows the ensemble ahead\./);
   });
   it("calls a gain small only if it is", () => {
     const other = (value: number, interval: [number, number]) =>

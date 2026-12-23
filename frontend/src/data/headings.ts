@@ -38,13 +38,13 @@ export function overviewReading(site: Site): string {
     ensemble.amex_metric.interval[0] <= lightgbm.amex_metric.interval[1] &&
     lightgbm.amex_metric.interval[0] <= ensemble.amex_metric.interval[1];
   const result = {
-    tie: "shows a tie between the ensemble and LightGBM",
-    better: "shows that the ensemble is better than LightGBM",
-    worse: "shows that the ensemble is worse than LightGBM",
+    tie: "shows a tie",
+    better: "shows the ensemble ahead",
+    worse: "shows the ensemble behind",
   }[mainVerdicts(site).ensemble];
   return (
     `The intervals of the ensemble and LightGBM ${overlap ? "overlap" : "don’t overlap"}. ` +
-    `The proper test compares both on the same customers, and it ${result}.`
+    `The proper test measures their difference on the same resampled customers, and it ${result}.`
   );
 }
 
