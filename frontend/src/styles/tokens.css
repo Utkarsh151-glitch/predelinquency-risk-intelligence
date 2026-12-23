@@ -1,0 +1,78 @@
+/* Every colour, size and space used on the site. Contrast is checked by tokens.test.ts. */
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --panel: #f4f5f6;
+  --ink: #1a1c1e;
+  --muted: #5a6067;
+  --axis: #858b92;
+  --rule: #d9dcdf;
+  --accent: #565c00;
+
+  /* One colour per model, used for nothing else. */
+  --lightgbm: #2a78c4;
+  --gru: #cf5a12;
+  --ensemble: #008a72;
+
+  /* Risk bands: steps of one hue that keep their order in greyscale. */
+  --risk-low: #e6d6e2;
+  --risk-low-text: #1a1c1e;
+  --risk-medium: #b07aa3;
+  --risk-medium-text: #1a1c1e;
+  --risk-high: #6a1f5b;
+  --risk-high-text: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #17191b;
+  --panel: #212427;
+  --ink: #eceef0;
+  --muted: #a6adb4;
+  --axis: #7d848b;
+  --rule: #363b40;
+  --accent: #c9cf5a;
+
+  --lightgbm: #338ced;
+  --gru: #e76624;
+  --ensemble: #00a888;
+
+  --risk-low: #4a3546;
+  --risk-low-text: #eceef0;
+  --risk-medium: #b787ac;
+  --risk-medium-text: #17191b;
+  --risk-high: #f3d9ec;
+  --risk-high-text: #17191b;
+}
+
+:root {
+  --sans: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+
+  --page: 1040px;
+  --column: 68ch;
+  --margin: 40px;
+
+  --title: 600 36px/42px var(--sans);
+  --heading: 600 24px/31px var(--sans);
+  --chart-title: 600 17px/24px var(--sans);
+  --body: 400 17px/27px var(--sans);
+  --small: 400 14px/20px var(--sans);
+  --headline: 500 56px/60px var(--mono);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --margin: 16px;
+    --title: 600 28px/34px var(--sans);
+    --heading: 600 21px/28px var(--sans);
+    --headline: 500 44px/48px var(--mono);
+  }
+}
