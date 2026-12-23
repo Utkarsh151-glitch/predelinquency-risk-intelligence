@@ -91,6 +91,13 @@ with seeds 42 and 43.
 
 **Ensemble.** 60% LightGBM and 40% GRU, averaged as percentiles, then calibrated with isotonic regression on validation.
 
+## Explanations
+
+Reasons for a score are SHAP values of the LightGBM model, added up by feature group. The published feature importance
+is measured on a fixed random sample of 10,000 test customers, after the final evaluation. It only explains the finished
+model: no model, threshold or blend weight was changed because of it. The GRU's share of an ensemble score is not
+explained.
+
 ## Intended use
 
 A portfolio project that shows an honest comparison on real data. It is not meant for real credit decisions.
@@ -129,6 +136,7 @@ python -m ml.amex.evaluate --split val           # rehearsal
 python -m ml.amex.features --splits test
 python -m ml.amex.sequences --splits test
 python -m ml.amex.evaluate --split test
+python -m ml.amex.explain_lgbm --split test
 python -m ml.amex.final_plots
 python -m ml.amex.results_table docs/MODEL_CARD.md
 ```
