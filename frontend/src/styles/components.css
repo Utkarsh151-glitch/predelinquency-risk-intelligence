@@ -87,7 +87,8 @@
 
 /* Tables */
 .table-frame {
-  overflow-x: auto;
+  max-height: 440px;
+  overflow: auto;
 }
 table {
   width: 100%;
@@ -111,6 +112,9 @@ td:last-child {
   padding-right: 0;
 }
 thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
   border-bottom-color: var(--axis);
   color: var(--muted);
   font-weight: 400;
