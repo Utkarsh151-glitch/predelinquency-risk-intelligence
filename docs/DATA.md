@@ -35,17 +35,18 @@ whether their use fits them.
 
 What this project does to limit exposure:
 
+- It publishes code, documents and aggregate results only. Documents hold totals and rates, never values for an
+  individual customer.
 - No raw or converted data, customer ID lists, Kaggle credentials or model files are committed. `.gitignore` covers
   them, and `scripts/download_data.py` fetches the data with your own account.
-- The documents contain only totals and rates, never values for an individual customer.
 
 ### What the public demo may show
 
 | Public site | Only when run locally with your own copy of the data |
 | --- | --- |
-| Metrics and plots measured on the test split | Statement history of a customer |
+| Metrics measured on the test split | Score, risk band and reasons for a customer |
+| Plots measured on the test split | Statement history of a customer |
 | Portfolio-level counts | Raw or processed feature values |
-| Per-customer score, risk band and reasons by feature group, such as "Delinquency features ↑" | |
 
 ## What is being predicted
 
