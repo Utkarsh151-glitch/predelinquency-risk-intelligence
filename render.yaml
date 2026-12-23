@@ -8,8 +8,6 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
-      - key: AWS_ENABLED
-        value: false
       - key: PYTHONPATH
         value: /opt/render/project/src
       - key: ALLOWED_ORIGINS
