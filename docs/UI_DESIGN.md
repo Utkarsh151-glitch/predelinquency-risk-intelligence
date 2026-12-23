@@ -132,6 +132,7 @@ states a result. The rules were written before the calibration bins were counted
 | Heading | Rule |
 | --- | --- |
 | Model comparison | "Ties" if the interval of the difference contains zero, otherwise "better" or "worse" |
+| Closeness of the metrics | The largest distance between two models on any metric, rounded up to two decimals |
 | Performance | "All three models rank defaulters well above non-defaulters" if the lower end of every ROC-AUC interval is at least 0.90. "Above" without "well" if every lower end is over 0.50. Otherwise "Not every model ranks defaulters better than chance" |
 | Calibration | One verdict per model. "Matches what happened" if every observed 95% interval contains the predicted value and no gap is over 5 percentage points. If only the gaps pass, the heading says how many bins miss. If a gap is over 5 percentage points, it gives the largest gap |
 
@@ -164,7 +165,8 @@ Order: question, answer, evidence, data, caveat, where to go next.
    GRU      ■    ├─────────■─────────┤              0.790
             0.780      0.785      0.790      0.795      0.800      0.805
  Source: ml/metrics.json                                                                     [ Show data ]
- The intervals overlap. The paired comparison on the next page is the proper test, and it shows a tie.
+ The intervals of the ensemble and LightGBM overlap. The proper test measures their difference on the same
+ resampled customers, and it shows a tie.
 
  458,913 customers        5,531,451 statements        March 2017 to March 2018
 
@@ -173,7 +175,7 @@ Order: question, answer, evidence, data, caveat, where to go next.
  The test customers come from the labelled training data, so scores don't compare with the Kaggle
  leaderboard.
 
- Next: Model comparison →
+ Read on: links to the other six pages, each with one sentence
 ```
 
 The headline number appears once and is the only large number on the site.
@@ -192,7 +194,7 @@ Order: the main comparison, then all differences, then all metrics, then the tab
  On ROC-AUC and PR-AUC the ensemble is ahead by 0.0005 and 0.0016. That is more than chance, but too
  small to matter much in practice.
 
- All three models are close on every metric
+ The models are within 0.01 of each other on every metric
  One small chart per metric, each with its own labelled range
  ┌ Weighted AmEx ─────┐ ┌ Gini part ─────────┐ ┌ Top-4% capture ────┐ ┌ ROC-AUC ───────────┐
  │ ◆     ├──◆──┤      │ │ ◆      ├─◆─┤       │ │ ◆     ├───◆───┤    │ │ ◆       ├◆┤        │
