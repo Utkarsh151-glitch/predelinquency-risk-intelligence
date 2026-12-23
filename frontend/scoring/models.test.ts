@@ -1,8 +1,9 @@
 // @vitest-environment node
 /** The arithmetic of the models on small examples. parity.test.ts covers the trained models. */
 import { describe, expect, it } from "vitest";
+import { bandOf } from "../src/data/bands";
 import { aggregate, toHalf, type History } from "./features";
-import { bandOf, interpolate } from "./scorer";
+import { interpolate } from "./scorer";
 import { parseTrees, rawScore, shapValues } from "./trees";
 
 /** Three statements of P_2, B_4 and B_30. */

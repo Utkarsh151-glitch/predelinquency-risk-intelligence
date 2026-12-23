@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "illustrative": "node build/illustrative.mjs"
   },
   "engines": {
     "node": "22.x"

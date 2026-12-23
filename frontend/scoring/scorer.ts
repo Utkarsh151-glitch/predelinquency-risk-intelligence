@@ -1,11 +1,11 @@
 /** The three models, as in app/scoring.py. Runs in Node only: the model files never reach a browser. */
 import * as ort from "onnxruntime-web/wasm";
+import { bandOf, type Band, type Cutoffs } from "../src/data/bands";
 import { aggregate, sequence, STEPS, type History, type Preprocess } from "./features";
 import { rawScore, shapValues, type Tree } from "./trees";
 
 type Curve = [x: number[], y: number[]];
 export type Model = "lightgbm" | "gru" | "ensemble";
-export type Band = "LOW" | "MEDIUM" | "HIGH";
 export const MODELS: Model[] = ["lightgbm", "gru", "ensemble"];
 
 /** meta.json, written by ml/amex/serving_export.py. */
@@ -17,7 +17,7 @@ export interface Meta {
   weight: number;
   percentiles: Record<Model, Curve>;
   calibration: Record<"lightgbm" | "ensemble", Curve>;
-  cutoffs: { medium: number; high: number };
+  cutoffs: Cutoffs;
   /** The feature group of every LightGBM feature. */
   groups: string[];
   group_names: string[];
@@ -53,10 +53,6 @@ export function interpolate(value: number, [xs, ys]: Curve): number {
   }
   return ys[low]! + ((ys[high]! - ys[low]!) / (xs[high]! - xs[low]!)) * (value - xs[low]!);
 }
-
-/** The same rule as risk_level() in app/config.py: a score exactly on a cut-off belongs to the higher band. */
-export const bandOf = (probability: number, { medium, high }: Meta["cutoffs"]): Band =>
-  probability >= high ? "HIGH" : probability >= medium ? "MEDIUM" : "LOW";
 
 const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 
