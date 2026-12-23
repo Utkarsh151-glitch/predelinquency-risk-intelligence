@@ -178,3 +178,28 @@ describe("Performance", () => {
     });
   });
 });
+
+const openTables = () =>
+  screen.getAllByRole("button", { name: "Show data" }).forEach((button) => fireEvent.click(button));
+
+describe("Calibration", () => {
+  it.each(["LightGBM", "Ensemble"])("counts every test customer and defaulter once for %s", async (name) => {
+    await open("/calibration");
+    openTables();
+    const rows = rowsOf(screen.getByRole("table", { name: new RegExp(`^${name}: predicted`) }));
+    const customers = rows.map((cells) => Number(cells[1]!.replaceAll(",", "")));
+    expect(customers.reduce((a, b) => a + b)).toBe(metrics.customers);
+    // The shown rates are rounded to 0.1%, so the total can be off by half of that.
+    const defaulters = rows.reduce((sum, cells, i) => sum + number(cells[3]!) * customers[i]!, 0);
+    expect(Math.abs(defaulters - metrics.default_rate * metrics.customers)).toBeLessThan(0.0005 * metrics.customers);
+    rows.forEach(([, , predicted, , interval, result]) => {
+      const [low, high] = interval!.split(" to ").map(number) as [number, number];
+      if (number(predicted!) < low - 0.001 || number(predicted!) > high + 0.001) expect(result).toBe("misses");
+      if (number(predicted!) > low + 0.001 && number(predicted!) < high - 0.001) expect(result).toBe("matches");
+    });
+  });
+
+  it("says that probabilities are relative to the subsampled dataset", async () => {
+    expect((await open("/calibration")).textContent).toContain("relative to this subsampled dataset");
+  });
+});
