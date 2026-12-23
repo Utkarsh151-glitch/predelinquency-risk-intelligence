@@ -11,6 +11,7 @@ customer's score leaves this computer. docs/SYNTHETIC_DEMO.md describes the diff
 """
 import gzip
 import json
+import math
 import shutil
 
 import numpy as np
@@ -60,10 +61,12 @@ def history_features() -> list[str]:
 
 
 def limits(features: list[str]) -> dict[str, list[float]]:
-    """1st and 99th percentile over all statements of the training split."""
+    """1st and 99th percentile over all statements of the training split, rounded inwards to four decimals."""
     parts, keep = training_customers()
     values = pl.scan_parquet(parts).join(keep.lazy(), on=sc.IDX, how="semi").select(features).collect()
-    return {f: [float(values[f].quantile(q, "linear")) for q in LIMITS] for f in features}
+    low, high = LIMITS
+    return {f: [math.ceil(values[f].quantile(low, "linear") * 1e4) / 1e4, math.floor(values[f].quantile(high, "linear") * 1e4) / 1e4]
+            for f in features}
 
 
 def main() -> None:
