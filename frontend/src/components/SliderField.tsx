@@ -24,7 +24,7 @@ export function SliderField({ label, value, min, max, step, digits, onChange, ma
     <div className="slider">
       <label htmlFor={id}>
         {label}
-        {remark && <span className="slider-remark"> {remark}</span>}
+        {remark && <span className="slider-remark"> ({remark})</span>}
       </label>
       <NumberInput id={id} value={value} min={min} max={max} step={step} digits={digits} onChange={onChange} />
       <span className="slider-track">

@@ -70,4 +70,11 @@ export function pageAt(path: string): PageInfo {
   return page;
 }
 
+/** The page at an address, or undefined if there is none. */
+export function pageFor(path: string): PageInfo | undefined {
+  const customer = /^\/illustrative\/(ILL-\d{4})$/.exec(path)?.[1];
+  if (customer) return { ...ILLUSTRATIVE_PAGE, path, title: `Illustrative customer ${customer}` };
+  return PUBLIC_PAGES.find((page) => page.path === path);
+}
+
 export const documentTitle = (page?: PageInfo) => `${page?.title ?? "Page not found"} | ${SITE_NAME}`;

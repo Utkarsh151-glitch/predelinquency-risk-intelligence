@@ -5,6 +5,8 @@ import { Layout } from "./layout/Layout";
 import { NotFound } from "./pages/NotFound";
 import { PUBLIC_PAGES } from "./pages/registry";
 
+const IllustrativeCustomer = lazy(() => import("./pages/IllustrativeCustomer"));
+
 /** Each page downloads separately, so the Overview doesn't pay for the others. */
 const PAGES: Record<string, ComponentType> = {
   "/": lazy(() => import("./pages/Overview")),
@@ -29,6 +31,7 @@ export function AppRoutes() {
             const Page = PAGES[path]!;
             return <Route key={path} path={path} element={<Page />} />;
           })}
+          <Route path="/illustrative/:id" element={<IllustrativeCustomer />} />
           {Components && <Route path="/components" element={<Components />} />}
         </Route>
         <Route path="*" element={<NotFound />} />
