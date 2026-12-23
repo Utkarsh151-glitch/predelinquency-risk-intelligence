@@ -62,7 +62,8 @@ def batches(data: sq.Sequences, size: int, rng: np.random.Generator | None = Non
         except BaseException as error:  # hand the error to the training loop instead of hanging it
             put(error)
 
-    threading.Thread(target=read, daemon=True).start()
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
     try:
         while (item := ready.get()) is not None:
             if isinstance(item, BaseException):
@@ -70,6 +71,7 @@ def batches(data: sq.Sequences, size: int, rng: np.random.Generator | None = Non
             yield item
     finally:
         stop.set()
+        reader.join()
 
 
 def to_device(batch, device):

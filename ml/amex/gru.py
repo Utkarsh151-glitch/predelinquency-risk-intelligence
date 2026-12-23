@@ -16,7 +16,11 @@ class StatementGRU(nn.Module):
         self.pooling = pooling
         self.embeddings = nn.ModuleList(nn.Embedding(N_CODES, embedding, PADDING) for _ in range(n_categorical))
         self.project = nn.Sequential(nn.Linear(n_channels, hidden), nn.LayerNorm(hidden), nn.GELU())
-        self.gru = nn.GRU(hidden + embedding * n_categorical, hidden, layers, batch_first=True, dropout=dropout)
+        # Separate layers instead of nn.GRU(dropout=...): that option crashes Python at exit with CUDA on Windows
+        # (torch 2.16.0+cu132), which would hide real failures behind a wrong exit code.
+        sizes = [hidden + embedding * n_categorical, *[hidden] * (layers - 1)]
+        self.gru = nn.ModuleList(nn.GRU(size, hidden, batch_first=True) for size in sizes)
+        self.between = nn.Dropout(dropout)
         self.attention = nn.Linear(hidden, 1) if pooling == "attention" else None
         self.head = nn.Sequential(nn.LayerNorm(hidden), nn.Dropout(dropout), nn.Linear(hidden, hidden // 2),
                                   nn.GELU(), nn.Linear(hidden // 2, 1))
@@ -30,7 +34,9 @@ class StatementGRU(nn.Module):
         c = c.gather(1, order[:, :, None].expand(-1, -1, c.shape[2]))
 
         embedded = [e(c[:, :, i]) for i, e in enumerate(self.embeddings)]
-        states, _ = self.gru(torch.cat([self.project(x), *embedded], dim=-1))
+        states = torch.cat([self.project(x), *embedded], dim=-1)
+        for i, layer in enumerate(self.gru):
+            states, _ = layer(states if i == 0 else self.between(states))
         if self.attention is None:
             pooled = states[torch.arange(len(x), device=x.device), length - 1]
         else:
