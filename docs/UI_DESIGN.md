@@ -99,8 +99,8 @@ Contrast is measured with the WCAG formula. Text needs 4.5, and lines and marks 
 | Risk band | Light | Its text | Dark | Its text |
 | --- | --- | --- | --- | --- |
 | Low, below 0.40 | `#e6d6e2` | ink, 12.3 | `#43303f` | ink, 10.4 |
-| Medium, 0.40 to 0.70 | `#b07aa3` | ink, 5.0 | `#8a4a7b` | ink, 5.4 |
-| High, from 0.70 | `#6a1f5b` | white, 10.7 | `#e45fbd` | surface, 5.6 |
+| Medium, 0.40 to 0.70 | `#b07aa3` | ink, 5.0 | `#7a4a70` | ink, 5.9 |
+| High, from 0.70 | `#6a1f5b` | white, 10.7 | `#c43c96` | white, 4.7 |
 
 The risk bands are steps of one hue, so they keep their order in greyscale. "High" has the
 strongest colour in both modes. A band is always written out, never shown by colour alone.
@@ -121,7 +121,7 @@ Every chart has the same frame:
  Source: 68,837 test customers, evaluated once.        [ Show data ]
 ```
 
-- "Show data" opens the same numbers as a table.
+- "Show data" opens the same numbers as a table. The full table on Model comparison starts open from 900 px.
 - Bars start at zero. A dot or line chart may zoom in, and then the subtitle says so.
 - Tooltips repeat numbers from the table and never hold anything else.
 - On phones, charts are redrawn for the width, not shrunk. Wide tables scroll inside their own frame.
@@ -157,6 +157,9 @@ Order: question, answer, evidence, data, caveat, where to go next.
 
  0.797     Ensemble, weighted AmEx metric on 68,837 test customers
            95% interval 0.791 to 0.803. A perfect ranking scores 1.
+
+ In practice: if a bank reviewed the riskiest 10%, 96.5% of them would really default, and they would include
+ 37.3% of all defaulters. Relative to this subsampled dataset.
 
  A simple blend only ties with the best single model
  Weighted AmEx metric, 95% interval. Axis starts at 0.78.
