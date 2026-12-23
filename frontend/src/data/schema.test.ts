@@ -72,6 +72,6 @@ describe("loading", () => {
   });
   it("explains a file that isn't JSON", async () => {
     respond("<!doctype html>");
-    await expect(loadSite()).rejects.toThrow("isn't valid JSON");
+    await expect(loadSite()).rejects.toThrow("isn’t valid JSON");
   });
 });

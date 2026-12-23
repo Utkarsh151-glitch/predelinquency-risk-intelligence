@@ -27,7 +27,7 @@ export function parseSite(data: unknown): Site {
   const result = siteSchema.safeParse(data);
   if (result.success) return result.data;
   throw new SiteDataError(
-    "The data file doesn't have the expected contents.",
+    "The data file doesn’t have the expected contents.",
     result.error.issues.map(describe),
   );
 }
@@ -37,14 +37,14 @@ export async function loadSite(url = SITE_DATA_URL): Promise<Site> {
   try {
     response = await fetch(url);
   } catch {
-    throw new SiteDataError("The data file couldn't be downloaded. Check your connection and reload the page.");
+    throw new SiteDataError("The data file couldn’t be downloaded. Check your connection and reload the page.");
   }
-  if (!response.ok) throw new SiteDataError(`The data file couldn't be downloaded (error ${response.status}).`);
+  if (!response.ok) throw new SiteDataError(`The data file couldn’t be downloaded (error ${response.status}).`);
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new SiteDataError("The data file isn't valid JSON.");
+    throw new SiteDataError("The data file isn’t valid JSON.");
   }
   return parseSite(data);
 }
