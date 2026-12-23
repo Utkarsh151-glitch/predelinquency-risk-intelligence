@@ -65,7 +65,6 @@ def test_customers_summary_detail_and_reasons(full_client):
     assert (summary["total_customers"], summary["high_risk"], summary["low_risk"]) == (2, 1, 1)
     assert full_client.get("/customers/b14").json()["n_statements"] == 13
     assert full_client.get("/customers/b14/explain").json()["explains"] == "lightgbm"
-    assert [c["customer_id"] for c in full_client.get("/alerts").json()] == ["aa1"]
     assert full_client.get("/customers/unknown").status_code == 404
     assert full_client.get("/customers", params={"sort": "random"}).status_code == 422
 

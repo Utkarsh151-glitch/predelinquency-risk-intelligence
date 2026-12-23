@@ -108,11 +108,6 @@ def get_customers(
                             offset)
 
 
-@app.get("/alerts")
-def get_alerts(model: ModelName = DEFAULT_MODEL, customers: CustomerStore = Depends(store)):
-    return customers.search(model, risk_level="HIGH", limit=100)["customers"]
-
-
 @app.get("/customers/{customer_id}/explain")
 def get_customer_explain(customer_id: str, customers: CustomerStore = Depends(store)):
     customer = get_customer(customer_id, customers)
