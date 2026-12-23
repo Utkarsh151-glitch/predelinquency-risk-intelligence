@@ -1,9 +1,9 @@
 """Train the GRU on the GPU. Fits on train, early-stops on validation. The test split is never read here.
 
 Run from the repo root:
-  python -m ml.amex.train_gru --name base
-  python -m ml.amex.train_gru --name attention --set pooling=attention
-  python -m ml.amex.train_gru --name base --estimate     (only predicts how long the run would take)
+  python -m ml.amex.train_gru --name final --seed 42
+  python -m ml.amex.train_gru --name last --set pooling=last     (try another setting)
+  python -m ml.amex.train_gru --name final --estimate            (only predicts how long the run would take)
 
 Each run is written to models/gru/<name>-seed<seed>/ (not in git): best.pt, val_predictions.npy and log.json.
 """
@@ -27,9 +27,10 @@ from ml.amex.metrics import evaluate
 
 OUT_DIR = sc.ROOT / "models" / "gru"
 MAX_MINUTES = 60
+# The final settings, chosen on validation. Longer schedules overfit after about five epochs.
 CONFIG = {
-    "hidden": 128, "layers": 2, "dropout": 0.2, "embedding": 4, "pooling": "last",
-    "batch_size": 512, "learning_rate": 2e-3, "weight_decay": 1e-2, "epochs": 15, "patience": 4,
+    "hidden": 128, "layers": 2, "dropout": 0.4, "embedding": 4, "pooling": "attention",
+    "batch_size": 512, "learning_rate": 2e-3, "weight_decay": 1e-2, "epochs": 6, "patience": 4,
 }
 MODEL_KEYS = ("hidden", "layers", "dropout", "embedding", "pooling")
 

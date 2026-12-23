@@ -66,7 +66,8 @@ def test_batches_cover_every_customer_once(folder):
 
 
 def test_training_learns_and_saves_the_best_epoch(folder, tmp_path):
-    config = {**tg.CONFIG, "hidden": 16, "batch_size": 100, "epochs": 6, "learning_rate": 1e-2}
+    config = {**tg.CONFIG, "hidden": 16, "batch_size": 100, "epochs": 6, "learning_rate": 1e-2, "dropout": 0.2,
+              "pooling": "last"}
     log = tg.train(config, 1, tmp_path / "run", folder, device="cpu")
     assert log["metrics"]["roc_auc"] > 0.9
     assert log["metrics"]["amex_metric"] == pytest.approx(max(e["val_amex_metric"] for e in log["epochs"]), abs=1e-5)
