@@ -6,7 +6,7 @@
 }
 
 .main {
-  min-height: 75vh;
+  min-height: 100vh; /* the footer starts below the screen, so it doesn't jump when a page has loaded */
   padding-block: var(--space-6);
 }
 .main:focus {
