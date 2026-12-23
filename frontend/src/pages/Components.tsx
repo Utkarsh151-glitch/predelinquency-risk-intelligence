@@ -15,7 +15,7 @@ import { Section } from "../components/Section";
 import { SliderField } from "../components/SliderField";
 import { decimal, integer, percent, range, signed } from "../data/format";
 import {
-  calibrationHeading, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict,
+  calibrationHeading, calibrationNote, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict,
 } from "../data/headings";
 import { MODEL_NAMES } from "../data/models";
 import { MODEL_IDS, type ModelId } from "../data/schema";
@@ -164,7 +164,7 @@ export default function Components() {
       </Section>
 
       <Section heading={calibrationHeading(site)}>
-        <p>This heading comes from a rule. It appears here with a bar chart from Observable Plot:</p>
+        <p>{calibrationNote(site)}</p>
         <ChartFrame
           title="Balance, delinquency and payment features carry most of the weight"
           subtitle="Mean absolute SHAP value of each feature group in LightGBM. Bars start at zero."

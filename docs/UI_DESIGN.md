@@ -133,10 +133,13 @@ states a result. The rules were written before the calibration bins were counted
 | --- | --- |
 | Model comparison | "Ties" if the interval of the difference contains zero, otherwise "better" or "worse" |
 | Performance | "All three models rank defaulters well above non-defaulters" if the lower end of every ROC-AUC interval is at least 0.90. "Above" without "well" if every lower end is over 0.50. Otherwise "Not every model ranks defaulters better than chance" |
-| Calibration | "Predicted risk matches what happened" if every observed 95% interval contains the predicted value and no gap is over 5 points. If only the gaps pass, the heading gives the largest gap and says how many bins miss. If a gap is over 5 points, it says predicted risk does not match what happened |
+| Calibration | One verdict per model. "Matches what happened" if every observed 95% interval contains the predicted value and no gap is over 5 percentage points. If only the gaps pass, the heading says how many bins miss. If a gap is over 5 percentage points, it gives the largest gap |
 
 With 20 bins, about one interval would miss by chance even if the calibration were perfect. The page says this next to the
 heading.
+
+The limits haven't changed since they were written. After the first count, the calibration heading was split by model, because one
+verdict for both hid that only the ensemble misses.
 
 ## 5. Public pages
 
@@ -238,7 +241,7 @@ Order: overall ranking, then the choice of a cut-off.
 ### Calibration
 
 ```
- Predicted risk matches what happened
+ LightGBM's predicted risk matches what happened in all 10 bins; the ensemble misses 2 of 10
  ┌ LightGBM, calibrated ────────────┐   ┌ Ensemble, calibrated ────────────┐
  │ 100%                         ●   │   │                              ◆   │
  │                       ●  ┈       │   │                       ◆  ┈       │

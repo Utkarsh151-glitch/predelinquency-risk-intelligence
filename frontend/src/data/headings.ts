@@ -48,12 +48,13 @@ export function rankingHeading({ models }: Site): string {
 }
 
 const LARGEST_ALLOWED_GAP = 0.05;
+type CalibratedModel = keyof Site["calibration"];
 
-export function calibrationSummary({ calibration }: Site) {
+export function calibrationSummary({ calibration }: Site, model: CalibratedModel) {
   let largestGap = 0;
   let bins = 0;
   let missed = 0;
-  for (const { predicted, observed, interval } of [...calibration.lightgbm, ...calibration.ensemble]) {
+  for (const { predicted, observed, interval } of calibration[model]) {
     if (predicted === null || observed === null || interval === null) continue; // no customers in this bin
     bins += 1;
     largestGap = Math.max(largestGap, Math.abs(predicted - observed));
@@ -62,11 +63,36 @@ export function calibrationSummary({ calibration }: Site) {
   return { largestGap, bins, missed };
 }
 
+const percentagePoints = (gap: number) => `${decimal(gap * 100, 1)} percentage points`;
+
+/** Each model gets its own verdict from the same rule, so one can't hide the other. */
 export function calibrationHeading(site: Site): string {
-  const { largestGap, bins, missed } = calibrationSummary(site);
-  const points = decimal(largestGap * 100, 1);
-  if (largestGap > LARGEST_ALLOWED_GAP)
-    return `Predicted risk does not match what happened: the largest gap is ${points} points`;
-  if (missed === 0) return "Predicted risk matches what happened";
-  return `Predicted risk is within ${points} points of what happened, but ${missed} of ${bins} bins ${missed === 1 ? "misses" : "miss"}`;
+  const lightgbm = calibrationSummary(site, "lightgbm");
+  const ensemble = calibrationSummary(site, "ensemble");
+  const first =
+    lightgbm.largestGap > LARGEST_ALLOWED_GAP
+      ? `LightGBM’s predicted risk is off by up to ${percentagePoints(lightgbm.largestGap)}`
+      : lightgbm.missed > 0
+        ? `LightGBM’s predicted risk misses what happened in ${lightgbm.missed} of ${lightgbm.bins} bins`
+        : `LightGBM’s predicted risk matches what happened in all ${lightgbm.bins} bins`;
+  const second =
+    ensemble.largestGap > LARGEST_ALLOWED_GAP
+      ? `is off by up to ${percentagePoints(ensemble.largestGap)}`
+      : ensemble.missed > 0
+        ? `misses ${ensemble.missed} of ${ensemble.bins}`
+        : `matches in all ${ensemble.bins}`;
+  return `${first}; the ensemble ${second}`;
+}
+
+/** Shown with the heading: how large the gaps are, and how many misses chance alone would cause. */
+export function calibrationNote(site: Site): string {
+  const lightgbm = calibrationSummary(site, "lightgbm");
+  const ensemble = calibrationSummary(site, "ensemble");
+  const bins = lightgbm.bins + ensemble.bins;
+  const expected = Math.round(bins * 0.05);
+  return (
+    `The largest gap is ${percentagePoints(lightgbm.largestGap)} for LightGBM and ${percentagePoints(ensemble.largestGap)} ` +
+    `for the ensemble. A bin misses when its 95% interval doesn’t contain the predicted risk. Even with perfect calibration, ` +
+    `about ${expected} of ${bins} would miss by chance.`
+  );
 }

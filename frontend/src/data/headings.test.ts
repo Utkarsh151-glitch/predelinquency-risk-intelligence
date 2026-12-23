@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import published from "../../public/data/site.json";
-import { calibrationHeading, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict } from "./headings";
+import { calibrationHeading, calibrationNote, comparisonHeading, overviewHeading, rankingHeading, recommendation, verdict } from "./headings";
 import { parseSite } from "./load";
 import type { Site } from "./schema";
 
@@ -53,27 +53,32 @@ describe("ranking", () => {
 });
 
 describe("calibration", () => {
-  const bins = (...rows: [number, number, [number, number]][]) =>
+  type Bin = [predicted: number, observed: number, interval: [number, number]];
+  const GOOD: Bin = [0.5, 0.5, [0.4, 0.6]];
+  const MISS: Bin = [0.5, 0.52, [0.51, 0.53]];
+  const FAR: Bin = [0.5, 0.56, [0.4, 0.7]];
+  const bins = (lightgbm: Bin[], ensemble: Bin[]) =>
     change((site) => {
-      const all = [...site.calibration.lightgbm, ...site.calibration.ensemble];
-      all.forEach((bin, i) => {
-        const [predicted, observed, interval] = rows[i] ?? [0.5, 0.5, [0.4, 0.6]];
-        Object.assign(bin, { predicted, observed, interval });
-      });
+      for (const [id, rows] of Object.entries({ lightgbm, ensemble }))
+        site.calibration[id as "ensemble"].forEach((bin, i) => {
+          const [predicted, observed, interval] = rows[i] ?? GOOD;
+          Object.assign(bin, { predicted, observed, interval });
+        });
     });
-  it("says it matches only if every bin does", () =>
-    expect(calibrationHeading(bins())).toBe("Predicted risk matches what happened"));
-  it("says how many bins miss", () => {
-    expect(calibrationHeading(bins([0.5, 0.52, [0.51, 0.53]]))).toBe(
-      "Predicted risk is within 2.0 points of what happened, but 1 of 20 bins misses");
-    expect(calibrationHeading(bins([0.5, 0.52, [0.51, 0.53]], [0.5, 0.54, [0.53, 0.55]]))).toBe(
-      "Predicted risk is within 4.0 points of what happened, but 2 of 20 bins miss");
-  });
-  it("says so when a gap is too large", () =>
-    expect(calibrationHeading(bins([0.5, 0.56, [0.4, 0.7]]))).toBe(
-      "Predicted risk does not match what happened: the largest gap is 6.0 points"));
+  it.each([
+    [[], [], "LightGBM’s predicted risk matches what happened in all 10 bins; the ensemble matches in all 10"],
+    [[], [MISS, MISS], "LightGBM’s predicted risk matches what happened in all 10 bins; the ensemble misses 2 of 10"],
+    [[MISS], [], "LightGBM’s predicted risk misses what happened in 1 of 10 bins; the ensemble matches in all 10"],
+    [[FAR], [FAR], "LightGBM’s predicted risk is off by up to 6.0 percentage points; the ensemble is off by up to 6.0 percentage points"],
+  ] as [Bin[], Bin[], string][])("case %#", (lightgbm, ensemble, expected) =>
+    expect(calibrationHeading(bins(lightgbm, ensemble))).toBe(expected));
   it("ignores empty bins", () => {
     const site = change((s) => Object.assign(s.calibration.lightgbm[4]!, { predicted: null, observed: null, interval: null }));
-    expect(calibrationHeading(site)).toContain("of 19 bins");
+    expect(calibrationHeading(site)).toContain("in all 9 bins");
+  });
+  it("gives both gaps and what chance would do", () => {
+    const note = calibrationNote(bins([], [MISS]));
+    expect(note).toContain("0.0 percentage points for LightGBM and 2.0 percentage points for the ensemble");
+    expect(note).toContain("about 1 of 20 would miss by chance");
   });
 });
