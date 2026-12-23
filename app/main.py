@@ -11,11 +11,10 @@ if _PROJECT_ROOT not in sys.path:
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from pymongo.errors import PyMongoError  # noqa: E402
 from starlette.responses import JSONResponse  # noqa: E402
 
-from app.config import ALLOWED_ORIGINS, DEFAULT_MODEL, MODELS, MONGODB_URI  # noqa: E402
-from app.customer_store import CustomerStore, connect  # noqa: E402
+from app.config import ALLOWED_ORIGINS, CUSTOMER_DB, DEFAULT_MODEL, MODELS  # noqa: E402
+from app.customer_store import CustomerStore, DatabaseMissing  # noqa: E402
 from app.model_metrics_engine import get_model_metrics  # noqa: E402
 from app.models import ScoreRequest  # noqa: E402
 from app.scoring import Scorer  # noqa: E402
@@ -27,16 +26,12 @@ NOTE = "Probabilities are relative to the subsampled Kaggle dataset, not real de
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load the models and open the database once. Without them, only the endpoints that need them are unavailable."""
-    app.state.scorer = app.state.store = None
+    """Load the models once. Without them, only scoring is unavailable."""
+    app.state.scorer, app.state.store = None, CustomerStore(CUSTOMER_DB)
     try:
         app.state.scorer = Scorer()
     except FileNotFoundError as error:
         log.warning("Scoring is off. %s", error)
-    try:
-        app.state.store = CustomerStore(connect(MONGODB_URI)) if MONGODB_URI else None
-    except ValueError as error:
-        log.warning("Customer pages are off. %s", error)
     yield
 
 
@@ -52,15 +47,12 @@ def scorer(request: Request) -> Scorer:
 
 
 def store(request: Request) -> CustomerStore:
-    if request.app.state.store is None:
-        raise HTTPException(503, "Customer pages need a MongoDB on this computer. Set MONGODB_URI.")
     return request.app.state.store
 
 
-@app.exception_handler(PyMongoError)
-def database_error(request: Request, error: PyMongoError) -> JSONResponse:
-    log.error("MongoDB: %s", error)
-    return JSONResponse({"detail": "The customer database did not answer. Is MongoDB running?"}, status_code=503)
+@app.exception_handler(DatabaseMissing)
+def database_missing(request: Request, error: DatabaseMissing) -> JSONResponse:
+    return JSONResponse({"detail": f"The local customer pages are not set up. {error}"}, status_code=503)
 
 
 @app.get("/")

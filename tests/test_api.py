@@ -1,12 +1,11 @@
-import mongomock
 import pytest
 from fastapi.testclient import TestClient
-from pymongo.errors import ServerSelectionTimeoutError
 
 pytest.importorskip("torch")
 
+from app import customer_store as cs  # noqa: E402
 from app import main  # noqa: E402
-from app.customer_store import CustomerStore  # noqa: E402
+from app.config import CUSTOMER_DB  # noqa: E402
 from app.scoring import Scorer  # noqa: E402
 from tests.test_customer_store import customer  # noqa: E402
 from tests.tiny_models import save_tiny_models  # noqa: E402
@@ -21,21 +20,20 @@ def tiny_scorer(tmp_path_factory):
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
     """The API as in a fresh clone: no model files and no database."""
     def missing():
         raise FileNotFoundError("no models")
     monkeypatch.setattr(main, "Scorer", missing)
-    monkeypatch.setattr(main, "MONGODB_URI", "")
+    monkeypatch.setattr(cs, "ROOT", tmp_path)
     with TestClient(main.app) as client:
         yield client
 
 
 @pytest.fixture
 def full_client(client, tiny_scorer):
-    collection = mongomock.MongoClient().db.customers
-    collection.insert_many([customer("aa1", 0.95, "HIGH"), customer("b14", 0.10, "LOW")])
-    client.app.state.scorer, client.app.state.store = tiny_scorer, CustomerStore(collection)
+    cs.write(CUSTOMER_DB, [customer("aa1", 0.95, "HIGH"), customer("b14", 0.10, "LOW")])
+    client.app.state.scorer = tiny_scorer
     return client
 
 
@@ -43,7 +41,7 @@ def test_a_fresh_clone_serves_metrics_and_says_what_is_missing(client):
     assert client.get("/").status_code == 200
     assert client.get("/model-metrics").json()["split"] == "test"
     assert client.get("/customers").status_code == client.post("/predict", json=BODY).status_code == 503
-    assert "MONGODB_URI" in client.get("/portfolio-summary").json()["detail"]
+    assert "build_customer_db.py" in client.get("/portfolio-summary").json()["detail"]
 
 
 def test_predict_scores_with_all_models(full_client):
@@ -74,11 +72,3 @@ def test_only_configured_origins_are_allowed(client):
     assert allowed["access-control-allow-origin"] == "http://localhost:5173"
     assert "access-control-allow-origin" not in client.get("/", headers={"Origin": "http://evil.example"}).headers
 
-
-def test_a_stopped_database_gives_a_clear_error(full_client):
-    class Stopped:
-        def __getattr__(self, name):
-            raise ServerSelectionTimeoutError("no server")
-    full_client.app.state.store = CustomerStore(Stopped())
-    response = full_client.get("/customers")
-    assert response.status_code == 503 and "MongoDB" in response.json()["detail"]

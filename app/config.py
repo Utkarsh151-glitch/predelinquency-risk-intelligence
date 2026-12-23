@@ -5,8 +5,8 @@ def _csv_env(name: str, default: str) -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-MONGODB_URI = os.getenv("MONGODB_URI", "")
-MONGODB_DB_NAME = os.getenv("MONGODB_DB_NAME", "predelinquency")
+# Scored customers for the local pages. Relative to the project folder.
+CUSTOMER_DB = os.getenv("CUSTOMER_DB", "data/processed/customers.db")
 
 ALLOWED_ORIGINS = _csv_env(
     "ALLOWED_ORIGINS",
