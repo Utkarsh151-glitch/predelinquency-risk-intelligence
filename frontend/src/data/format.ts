@@ -3,8 +3,8 @@ const MINUS = "−"; // a real minus sign, as wide as a plus
 export const integer = (value: number) => value.toLocaleString("en-US");
 export const decimal = (value: number, digits = 3) => value.toFixed(digits).replace("-", MINUS);
 export const signed = (value: number, digits = 4) => {
-  const text = decimal(value, digits);
-  return value > 0 ? `+${text}` : text;
+  const text = decimal(Math.abs(value), digits);
+  return Number(text) === 0 ? text : `${value > 0 ? "+" : MINUS}${text}`; // no sign on a rounded zero
 };
 export const percent = (value: number, digits = 1) => `${decimal(value * 100, digits)}%`;
 export const range = ([low, high]: readonly [number, number], format: (value: number) => string) =>
