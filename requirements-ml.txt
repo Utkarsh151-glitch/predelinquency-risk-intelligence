@@ -1,8 +1,10 @@
-# Data preparation, training and tests. The deployed API uses requirements.txt instead.
+# Data preparation, training and tests. Install requirements.txt too: the tests also cover the API.
 # PyTorch with CUDA is installed separately, for example: uv pip install torch==2.16.0 --torch-backend=auto
+httpx==0.28.1
 kaggle==2.2.6
 lightgbm==4.7.0
 matplotlib==3.11.2
+mongomock==4.3.0
 numpy==2.4.6
 onnx==1.24.0
 onnxruntime==1.32.0

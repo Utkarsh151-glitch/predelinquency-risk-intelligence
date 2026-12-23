@@ -1,9 +1,18 @@
 fastapi==0.116.1
 uvicorn[standard]==0.35.0
-boto3==1.39.10
 pydantic==2.11.7
-joblib==1.5.1
-numpy==2.2.4
-pandas==2.2.3
-scikit-learn==1.8.0
 pymongo==4.11.1
+boto3==1.39.10
+
+# Scoring with the trained models. Keep these in step with requirements-ml.txt.
+lightgbm==4.7.0
+numpy==2.4.6
+onnxruntime==1.32.0
+polars==2.2.0
+psutil==7.2.2
+scikit-learn==1.9.1
+scipy==1.17.1
+
+# The old model. Removed together with its code.
+joblib==1.5.1
+pandas==2.2.3
