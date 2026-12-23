@@ -379,7 +379,7 @@ IDs start with `ILL-`, so a screenshot can't be mistaken for a real customer. On
 - **Sliders:** the eight features with the largest SHAP values on test customers: P_2, D_39, B_4, B_3, D_48, R_1, S_3 and
   B_2. The range is the 1st to 99th percentile of the training data. A mark shows the original value.
 - **"All 13 months"** moves every month by the same amount and stops at the limits, so the shape of the history is kept.
-  "Latest statement" changes only the last month.
+  "Latest statement" changes only the last month. A customer with fewer statements sees "all 6 statements" instead.
 - **Missing values** stay missing until the slider is moved. The label then says "was missing".
 - **Reasons update live** with SHAP from the same tree reader that computes the score.
 - **Scores can move in steps.** Calibration gives many nearby scores the same probability, so a small change may do nothing.
@@ -425,14 +425,13 @@ pages that use it, and no feature is cut.
 
 The site is static, except for one Node function on Vercel that runs the scoring code. The model files stay on the server.
 
-| Measured on the development laptop | Result | Vercel limit |
-| --- | --- | --- |
-| Function folder with 1,000 customers | 29 MB (15 MB compressed) | 250 MB |
-| Memory | 145 MB | 2 GB |
-| First answer after a fresh start, one CPU core | 1.4 s | |
-| Later answers, one CPU core | 32 ms median, 41 ms for the slowest 5% | |
+| Measured on a protected Vercel test deployment, 24 December 2026 | Result |
+| --- | --- |
+| Function folder with 2,000 customers | 39 MB, of 250 MB allowed |
+| First answer after a cold start, on four fresh deployments | 1.6 to 1.8 s |
+| Later answers | 0.29 to 0.43 s median |
 
-Time on Vercel's own servers hasn't been measured yet, and it will add start-up and network time.
+These are times as seen from India, including the way to the function in Washington, D.C. and back.
 
 - The function accepts only an illustrative ID, a scope (`latest` or `all`) and values for the eight sliders. Anything
   unknown or outside the limits is refused.

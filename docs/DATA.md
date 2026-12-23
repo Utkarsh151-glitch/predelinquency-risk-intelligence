@@ -47,6 +47,10 @@ What this project does to limit exposure:
 | Metrics measured on the test split | Score, risk band and reasons for a customer |
 | Plots measured on the test split | Statement history of a customer |
 | Portfolio-level counts | Raw or processed feature values |
+| Generated customers, labelled as not real | |
+
+The site also publishes 1st and 99th percentiles of 15 features, as slider limits and chart scales. The generated customers
+come from aggregate statistics of the training split: see [SYNTHETIC_DEMO.md](SYNTHETIC_DEMO.md).
 
 ## What is being predicted
 
