@@ -6,7 +6,7 @@ import random
 import pytest
 
 COLUMNS = ["customer_ID", "S_2", "P_2", "D_39", "B_1", "D_63", "D_64", "D_66", "D_68", "B_30", "B_38", "D_114",
-           "D_116", "D_117", "D_120", "D_126", "R_1"]
+           "D_116", "D_117", "D_120", "D_126", "R_1", "S_3"]
 
 
 @pytest.fixture
