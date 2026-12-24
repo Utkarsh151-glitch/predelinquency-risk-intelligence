@@ -4,6 +4,5 @@
 __pycache__/
 *.py
 /requirements.txt
-/render.yaml
 .env.example
 .devoploy/
